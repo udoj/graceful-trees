@@ -88,7 +88,19 @@ summary{cursor:pointer;color:var(--ink);font-weight:600;width:fit-content}
 .zoom button:disabled{color:#919e98;cursor:default}
 #size{font-variant-numeric:tabular-nums;text-align:center;width:3.3rem}
 .viewport{overflow:auto;max-height:80vh;background:white;border:1px solid var(--line)}
-.viewport img{width:100%;display:block}
+.viewport img{width:100%;height:auto;display:block}
+.cover{background:linear-gradient(112deg,#103930 8%,#115147 65%,#07655f)}
+.cover:before{background:radial-gradient(ellipse at 77% 25%,#33b59547,transparent 56%),radial-gradient(circle,#dcf6c123 .85px,transparent 1px) 0 0/18px 18px}
+.leaf:nth-of-type(2n) circle{fill:#ffc393;stroke:#ffddb0}
+.leaf:nth-of-type(3n) circle{fill:#9ae5bd;stroke:#c4f3ce}
+.leaf:nth-of-type(5n) circle{fill:#d4c8ff;stroke:#eadfff}
+.branch circle{fill:#ffd066;stroke:#ffe6a6}
+.paper:before{background:var(--ribbon,#b98034)}
+.toc a:before{content:'';display:block;width:7px;height:12px;flex:none;background:var(--ribbon,#b98034);clip-path:polygon(0 0,100% 0,100% 100%,50% 79%,0 100%)}
+.toc a{gap:.7rem}
+.key{font:600 .89rem 'Segoe UI',Arial,sans-serif;display:flex;flex-wrap:wrap;gap:.7rem 1.5rem;margin:1.1rem 0}
+.key span{display:flex;align-items:center;gap:.5rem}
+.key i{width:13px;height:13px;background:var(--swatch);display:inline-block}
 footer{border-top:1px solid var(--line);font-size:.85rem;color:var(--muted);margin-top:2.5rem}
 footer .wrap{padding:1.8rem 0;flex-wrap:wrap}
 @media(max-width:850px){
@@ -102,7 +114,7 @@ nav{gap:1.15rem}.reader{display:block}.js .toc,.js .index h2{display:none}.js .m
 header{flex-direction:column;gap:4px;padding-top:15px}.brand{font-size:1.4rem}.brand svg{width:28px;height:32px}nav{gap:1.6rem;font-size:.89rem}
 .cover .wrap{display:block;padding:1.7rem 0}.eyebrow{font-size:.63rem;letter-spacing:.14em}.eyebrow:before{width:24px}
 h1{font-size:clamp(2.45rem,10.65vw,4.25rem);margin:.33em 0 .3em}.lede{font-size:1.09rem}.cover:before{mask-image:linear-gradient(180deg,transparent,black)}
-.cover:not(.mapcover) figure{display:none}figure{margin:1.2rem auto 0}
+.cover:not(.mapcover) figure svg{max-height:142px}.cover:not(.mapcover) figure{margin:.65rem auto 0}figure{margin:1.2rem auto 0}
 .byline{font-size:.65rem}.pagebar{margin-bottom:1.3rem;padding-bottom:1rem}
 .zoom{gap:.6rem}.index{margin:0 auto}.wrap{width:91%}.paper{padding:1.65rem 6%}.map h2{font-size:2rem}
 footer{margin-top:1rem}
@@ -380,7 +392,8 @@ footer{margin-top:1rem}
 <section class="map" id="map">
 <h2 tabindex="-1">Where the proof stands</h2>
 <p>Can every tree be labelled gracefully? The question is still open. This map shows the cases covered so far. The latest draft reaches both endpoints through imbalance 21. In a narrower case, it reaches the nearer endpoint through 36. Those results await independent review.</p>
-<p>Start with the coloured grid at the top. Each square represents a case. Green marks an earlier construction, purple a new draft, and amber a gap. The panels below show how the pieces of the problem fit together.</p>
+<p>Start with the grid at the top of the picture. Each square represents a case.</p>
+<div class="key"><span><i style="--swatch:#006850"></i>Earlier construction</span><span><i style="--swatch:#644181"></i>New draft</span><span><i style="--swatch:#efca80"></i>Open case</span></div>
 <div class="zoom"><div id="controls" hidden><button id="minus" aria-label="Zoom out">−</button><output id="size">100%</output><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit width</button></div><a href="atlas.png" target="_blank" rel="noopener">Open full picture ↗</a></div>
 <div class="viewport" tabindex="0" role="region" aria-label="Scrollable research map"><img src="atlas.png" width="3200" height="4600" alt="Graceful labellings of trees as of December 13, 2026. The draft includes 168 fixed-row starting cases and 2,688 checks. Panels show tree structure, density bounds, a census at 16 vertices, tree orders, path extensions and attachment at three sites."></div>
 </section>
@@ -404,6 +417,7 @@ function route(initial=false){
   entries.forEach((el,i)=>{el.hidden=i!==current;mark(links[i],i===current)});
   if(!map)lastEntry=current;$('#booklink').href=page(lastEntry)
   select.selectedIndex=current;
+  $('.paper').style.setProperty('--ribbon',links[current].style.getPropertyValue('--ribbon'));
   $('#counter').textContent='Entry '+String(current+1).padStart(2,'0')+' / '+entries.length;
   $('#copy').textContent='Copy link ↗';
   for(const [el,i] of [[$('#back'),current-1],[$('#next'),current+1]]){
@@ -419,7 +433,10 @@ function route(initial=false){
 }
 let lastEntry=0;
 
-links.forEach((el,i)=>select.add(new Option(String(i+1).padStart(2,'0')+'   ·   '+el.querySelector('span').textContent,i)));
+links.forEach((el,i)=>{
+  el.style.setProperty('--ribbon',['#c5832c','#218570','#ad5341','#7f64ae','#3775a1'][i%5]);
+  select.add(new Option(String(i+1).padStart(2,'0')+'   ·   '+el.querySelector('span').textContent,i))
+});
 select.onchange=()=>location.hash=page(select.selectedIndex);
 function zoom(factor){
  const box=$('.viewport'),prev=scale;
