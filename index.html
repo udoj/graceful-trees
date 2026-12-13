@@ -129,6 +129,7 @@ footer{margin-top:1rem}
 }
 @media print{header,figure,.index,.pager,.pagebar,footer,.zoom{display:none!important}.reader,.cover .wrap{display:block}.cover,.cover p,.cover em,.eyebrow{background:none;color:#111}.paper{border:none;box-shadow:none;padding:0}.viewport{overflow:visible;max-height:none}.viewport img{width:100%!important}}
 .session-record{font:normal 1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}.session-record dt{font-weight:700;margin-top:.85em}.session-record dd{margin:0}
+.map-sheet{position:relative;width:100%}.paper-link{position:absolute;left:77%;top:26.4%;width:20%;height:2%;border-radius:.25rem}.paper-link:hover,.paper-link:focus-visible{outline:2px solid #155da3;background:#155da311}
 </style>
 </head>
 <body>
@@ -476,11 +477,14 @@ footer{margin-top:1rem}
 </section>
 <section class="map" id="map">
 <h2 tabindex="-1">Where the proof stands</h2>
-<p>Can every tree be labelled gracefully? The question is still open. This map shows the cases covered so far. The latest draft reaches both endpoints through imbalance 21. In a narrower case, it reaches the nearer endpoint through 36. Those results await independent review.</p>
-<p>Start with the grid at the top of the picture. Each square represents a case.</p>
+<p data-figure="d698691fb84cbf52">The conjecture remains open. The new draft covers three sufficiently long even paths in any proportions. Here <i>m</i> counts the original vertices. A separate draft covers every position on a fully branched path in the four-anchor family. Both await independent review.</p>
+<p><strong>Top-left grid.</strong> Each column gives the number of edges <i>k</i>. Start with ranks 0 through <i>k</i>. Put a two-edge path at either end of that range, skip rank <i>a</i> and add two leaves at each remaining rank. Count from <i>a</i> to the nearer end to find row <i>b</i>. With 80 edges, ranks 8 and 72 both land in row 8.</p>
+<p><strong>Panel A.</strong> Move right as the largest number of neighbours increases. Move up as the distance needed to reach a common path increases, even with the best choice of path.</p>
+<p><strong>Panel B.</strong> Can any vertex you choose receive zero? Read across for the share of vertices with at least eight neighbours and up for the share supporting a two-edge path ending in a leaf through a degree-two vertex. Count each attachment vertex once. The green region also requires a large enough tree and a bound on the total degrees of very high-degree vertices. Thresholds are symbolic.</p>
+<p><a href="https://aixiv.online/pdf/2612.03218#page=30" target="_blank" rel="noopener">Jonathan Dumas, <cite>Almost all trees are graceful</cite> · Theorem 8.1, page 30 ↗</a> · <a href="https://aixiv.online/pdf/2612.03218#page=1">Main result, Theorem 1.1</a> · <a href="https://github.com/udoj/almost-all-trees-are-graceful">Lean proof</a></p>
 <div class="key"><span><i style="--swatch:#006850"></i>Earlier construction</span><span><i style="--swatch:#644181"></i>New draft</span><span><i style="--swatch:#efca80"></i>Open case</span></div>
-<div class="zoom"><div id="controls" hidden><button id="minus" aria-label="Zoom out">−</button><output id="size">100%</output><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit width</button></div><a href="atlas.png" target="_blank" rel="noopener">Open full picture ↗</a></div>
-<div class="viewport" tabindex="0" role="region" aria-label="Scrollable research map"><img src="atlas.png" width="3200" height="4600" alt="Graceful labellings of trees as of December 13, 2026. The draft includes 168 fixed-row starting cases and 2,688 checks. Panels show tree structure, density bounds, a census at 16 vertices, tree orders, path extensions and attachment at three sites."></div>
+<div class="zoom"><div id="controls" hidden><button id="minus" aria-label="Zoom out">−</button><output id="size">100%</output><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit width</button></div><a href="atlas.png?v=d698691fb84cbf52" target="_blank" rel="noopener">Open full picture ↗</a></div>
+<div class="viewport" tabindex="0" role="region" aria-label="Scrollable research map"><div class="map-sheet"><img src="atlas.png?v=d698691fb84cbf52" width="3200" height="4600" alt="Endpoint grid, tree structure by degree and distance, conditions for zero placement, finite counts and path extensions."><a class="paper-link" href="https://aixiv.online/pdf/2612.03218#page=30" aria-label="Read Theorem 8.1 on page 30" target="_blank" rel="noopener"></a></div></div>
 </section>
 </main>
 <footer><div class="wrap"><span>Graceful Trees &nbsp;·&nbsp; 13 December 2026</span><a href="#map" id="other">Explore the research map →</a></div></footer>
@@ -542,7 +546,7 @@ function zoom(factor){
  const box=$('.viewport'),prev=scale;
  scale=Math.min(8,Math.max(1,factor));
  const x=box.scrollLeft+box.clientWidth/2,y=box.scrollTop+box.clientHeight/2;
- $('img').style.width=scale*100+'%';$('#size').value=Math.round(scale*100)+'%';
+ $('.map-sheet').style.width=scale*100+'%';$('#size').value=Math.round(scale*100)+'%';
  box.scrollLeft=x*scale/prev-box.clientWidth/2;box.scrollTop=scale===1?0:y*scale/prev-box.clientHeight/2;
  $('#minus').disabled=scale===1;$('#plus').disabled=scale===8;
 }
