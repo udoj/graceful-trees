@@ -66,13 +66,14 @@ main{padding:clamp(24px,4vw,56px) 0}
 .index h2 small{font:500 .83rem 'Segoe UI',sans-serif;letter-spacing:0;color:var(--muted)}
 .toc{padding-top:14px}
 .toc a{display:flex;gap:1rem;text-decoration:none;font-size:.95rem;border-bottom:1px solid var(--line);padding:.7rem .8rem;align-items:center}
-.toc b,.pagebar span{font:normal .86rem Georgia,serif;letter-spacing:.04em;color:var(--wine)}
+.toc b,.pagebar span{font:normal .86rem Georgia,serif;letter-spacing:.04em;color:var(--muted)}
+.toc a[aria-current] b,.pagebar span{color:var(--wine)}
 .toc a:hover{background:var(--hover)}
-.toc a[aria-current]{background:var(--selected);color:var(--ink);font-weight:650;box-shadow:inset 3px 0 var(--wine)}
+.toc a[aria-current]{background:#f0e6eb;color:var(--wine);font-weight:650;box-shadow:inset 3px 0 var(--wine)}
 .toc a[aria-current]:after{content:'→';margin-left:auto}
 .mobile{display:none}
 .paper{position:relative;background:var(--sheet);border:1px solid var(--line);padding:clamp(24px,4vw,56px) clamp(25px,5.6vw,86px);box-shadow:0 4px 0 -1px var(--sheet),0 5px 0 -1px var(--line),0 9px 0 -2px var(--sheet),0 10px 0 -2px var(--line),0 17px 32px #172a430c}
-.paper:before{content:"";position:absolute;top:-1px;right:4%;width:22px;height:47px;background:var(--ribbon,var(--wine));clip-path:polygon(0 0,100% 0,100% 100%,50% 79%,0 100%)}
+.paper:before{content:"";position:absolute;top:-1px;right:4%;width:22px;height:47px;background:var(--wine);clip-path:polygon(0 0,100% 0,100% 100%,50% 79%,0 100%)}
 .pagebar{padding-bottom:1.35rem;border-bottom:1px solid var(--line);margin-bottom:1.6rem}
 .pagebar button,.pager a{font-size:.9rem;letter-spacing:0;text-transform:none;text-decoration:none}
 .pagebar button:hover,.pager a:hover{color:var(--wine);text-decoration:underline}
@@ -100,7 +101,7 @@ summary{cursor:pointer;color:var(--ink);font-weight:600;width:fit-content}
 #size{font-variant-numeric:tabular-nums;text-align:center;width:3.3rem}
 .viewport{overflow:auto;max-height:80vh;background:white;border:1px solid var(--line)}
 .viewport img{width:100%;height:auto;display:block}
-.toc a:before{content:'';display:block;width:7px;height:12px;flex:none;background:var(--ribbon,var(--wine));clip-path:polygon(0 0,100% 0,100% 100%,50% 79%,0 100%)}
+.toc a:before{content:'';display:block;width:7px;height:12px;flex:none;background:var(--wine);clip-path:polygon(0 0,100% 0,100% 100%,50% 79%,0 100%)}
 .toc a{gap:.7rem}
 .key{font:600 .89rem 'Segoe UI',Arial,sans-serif;display:flex;flex-wrap:wrap;gap:.7rem 1.5rem;margin:1.1rem 0}
 .key span{display:flex;align-items:center;gap:.5rem}
@@ -417,7 +418,6 @@ function route(initial=false){
   entries.forEach((el,i)=>{el.hidden=i!==current;mark(links[i],i===current)});
   if(!map)lastEntry=current;$('#booklink').href=page(lastEntry)
   select.selectedIndex=current;
-  $('.paper').style.setProperty('--ribbon',links[current].style.getPropertyValue('--ribbon'));
   $('#counter').textContent='Entry '+String(current+1).padStart(2,'0')+' / '+entries.length;
   $('#copy').textContent='Copy link ↗';
   for(const [el,i] of [[$('#back'),current-1],[$('#next'),current+1]]){
@@ -434,7 +434,6 @@ function route(initial=false){
 let lastEntry=0;
 
 links.forEach((el,i)=>{
-  el.style.setProperty('--ribbon',['#79364e','#3e6086','#935369','#52769c','#344c6b'][i%5]);
   select.add(new Option(String(i+1).padStart(2,'0')+'   ·   '+el.querySelector('span').textContent,i))
 });
 select.onchange=()=>location.hash=page(select.selectedIndex);
