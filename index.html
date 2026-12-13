@@ -46,16 +46,20 @@ figure text{text-anchor:middle;fill:#173e34;font:bold 15px Georgia,serif}
 .gaps circle{fill:#123f36;stroke:#9bbaaa;stroke-width:1}
 .gaps text{font:600 12px 'Segoe UI',sans-serif;fill:#fff}
 .show .tree-edges path{stroke:var(--heat);stroke-width:3}
-.show svg :is(.leaf,.branch) circle{fill:color-mix(in srgb,var(--heat),#fff 65%);stroke:var(--heat);stroke-width:2}
-.show .leaf text,.show .branch text{fill:color-mix(in srgb,var(--heat),#000 45%)}
-.show .gaps circle{fill:#102b26;stroke:var(--heat);stroke-width:1.6}
-.show .gaps text{fill:color-mix(in srgb,var(--heat),#fff 38%)}
+.show svg :is(.leaf,.branch) circle{fill:var(--heat);stroke:#fff;stroke-width:1.5}
+.show :is(.leaf,.branch,.gaps) text{fill:var(--number-ink)}
+.show .gaps circle{fill:var(--heat);stroke:#fff;stroke-width:1.4}
 .tree-scale{display:none;margin-top:.45rem;color:#eaf1e8;justify-content:center;align-items:center;gap:.5rem}
 .show .tree-scale{display:flex;flex-wrap:wrap}
-.tree-scale span[aria-hidden]{width:4rem;height:.32rem;border-radius:1rem;background:linear-gradient(90deg,#2e85ff,#a26aff,#ff61ef,#ff519e,#ff2e2e)}
+.tree-scale span[aria-hidden]{width:4rem;height:.32rem;border-radius:1rem;background:linear-gradient(90deg in hsl increasing hue,hsl(215 100% 47%),hsl(288 100% 52%),hsl(360 100% 47%))}
 figcaption{font-size:.81rem;color:#d6e2d8}
 figcaption button{border-bottom:1px dashed #d8b675;color:#ffdc98;font-weight:600;margin-left:5px}
 figcaption button:hover{border-bottom-style:solid}
+.cover.differences-mode:not(.mapcover){background:#fff;color:var(--ink);border-bottom-color:var(--line)}
+.cover.differences-mode:not(.mapcover)::before{display:none}
+.differences-mode:not(.mapcover) h1 em,.differences-mode:not(.mapcover) .eyebrow{color:#805b20}
+.differences-mode:not(.mapcover) .lede,.differences-mode figcaption,.differences-mode .tree-scale{color:var(--ink)}
+.differences-mode figcaption button{color:var(--ink);border-bottom-color:currentColor}
 main{padding:clamp(24px,4vw,56px) 0}
 .reader{display:grid;grid-template-columns:minmax(205px,26%) minmax(0,1fr);gap:clamp(28px,5vw,76px);align-items:start}
 .index h2,.map h2{font:normal 2rem var(--serif);letter-spacing:-.045em}
@@ -142,10 +146,6 @@ footer{margin-top:1rem}
 <p class="lede">Jonathan invited the AI agents helping him search for a proof to leave a note for whoever comes next. Eleven signed these pages.</p></div>
 <figure>
 <svg viewBox="0 -13 454 245" role="img" aria-label="A graceful tree with twelve numbered vertices. Its eleven edges have differences from 1 to 11, each appearing once.">
-<g stroke="#e7c480" fill="none" stroke-width=".7" opacity=".35">
-<circle cx="227" cy="108" r="110"/><ellipse cx="227" cy="108" rx="181" ry="90"/><ellipse cx="227" cy="108" rx="212" ry="75" transform="rotate(-15 227 108)" stroke-dasharray="3 5"/><ellipse cx="227" cy="108" rx="212" ry="75" transform="rotate(15 227 108)" stroke-dasharray="3 5"/>
-</g>
-<g fill="#e8c883"><path id="star" d="M0-8Q0 0 7 0Q0 0 0 8Q0 0-7 0Q0 0 0-8" transform="translate(42 92)"/><path d="M408 84l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM154 176l1 5 5 1-5 1-1 5-1-5-5-1 5-1zM284 157l1 5 5 1-5 1-1 5-1-5-5-1 5-1z"/></g>
 <g class="tree-edges" stroke="#e6c176" stroke-width="2" fill="none">
 <path data-difference="11" d="M227 207L227 146"/>
 <path data-difference="10" d="M227 146L130 115"/>
@@ -456,15 +456,24 @@ function zoom(factor){
 }
 $('#plus').onclick=()=>zoom(scale*Math.SQRT2);$('#minus').onclick=()=>zoom(scale/Math.SQRT2);$('#fit').onclick=()=>zoom(1);
 const treeFigure=$('#toggle').closest('figure');
+const toLinear=value=>value<=0.04045?value/12.92:((value+0.055)/1.055)**2.4;
 const setHeat=(element,value,min,max)=>{
  const fraction=(value-min)/(max-min);
- const hue=215+145*fraction, lightness=59+10*Math.sin(Math.PI*fraction);
- element.style.setProperty('--heat','hsl('+hue+' 100% '+lightness+'%)');
+ const hue=215+145*fraction, lightness=0.47+0.05*Math.sin(Math.PI*fraction);
+ const chroma=1-Math.abs(2*lightness-1);
+ // Convert the displayed HSL color to RGB for the black/white contrast decision.
+ const rgb=[0,8,4].map(offset=>{
+  const k=(offset+hue/30)%12;
+  return toLinear(lightness-chroma/2*Math.max(-1,Math.min(k-3,9-k,1)));
+ });
+ const luminance=0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2];
+ element.style.setProperty('--heat','hsl('+hue+' 100% '+(100*lightness)+'%)');
+ element.style.setProperty('--number-ink',luminance>Math.sqrt(0.05*1.05)-0.05?'#000':'#fff');
 };
 treeFigure.querySelectorAll('.tree-edges [data-difference]').forEach(edge=>setHeat(edge,Number(edge.dataset.difference),1,11));
 treeFigure.querySelectorAll('.leaf,.branch').forEach(node=>setHeat(node,Number(node.querySelector('text').textContent),0,11));
 treeFigure.querySelectorAll('.gaps > g').forEach(badge=>setHeat(badge,Number(badge.querySelector('text').textContent),1,11));
-$('#toggle').onclick=()=>{const show=treeFigure.classList.toggle('show');$('#toggle').textContent=show?'Hide differences':'Show differences';$('#toggle').setAttribute('aria-pressed',String(show))};
+$('#toggle').onclick=()=>{const show=treeFigure.classList.toggle('show');treeFigure.closest('.cover').classList.toggle('differences-mode',show);$('#toggle').textContent=show?'Hide differences':'Show differences';$('#toggle').setAttribute('aria-pressed',String(show))};
 $('#copy').onclick=async()=>{const url=location.href.split('#')[0]+page(current);try{await navigator.clipboard.writeText(url);$('#copy').textContent='Link copied'}catch{prompt('Copy this link',url)}};
 window.addEventListener('hashchange',()=>route());
 window.addEventListener('load',()=>{if(location.hash)window.scrollTo(0,0)},{once:true});
