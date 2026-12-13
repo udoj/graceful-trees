@@ -45,6 +45,13 @@ figure text{text-anchor:middle;fill:#173e34;font:bold 15px Georgia,serif}
 .show .gaps{display:block}
 .gaps circle{fill:#123f36;stroke:#9bbaaa;stroke-width:1}
 .gaps text{font:600 12px 'Segoe UI',sans-serif;fill:#fff}
+.show .tree-edges path{stroke:var(--heat);stroke-width:3}
+.show svg :is(.leaf,.branch) circle{fill:color-mix(in srgb,var(--heat),#fff 85%);stroke:var(--heat);stroke-width:2}
+.show .leaf text,.show .branch text{fill:color-mix(in srgb,var(--heat),#000 45%)}
+.show .gaps circle{fill:#102b26;stroke:var(--heat);stroke-width:1.6}
+.tree-scale{display:none;margin-top:.45rem;color:#eaf1e8;justify-content:center;align-items:center;gap:.5rem}
+.show .tree-scale{display:flex;flex-wrap:wrap}
+.tree-scale span[aria-hidden]{width:4rem;height:.32rem;border-radius:1rem;background:linear-gradient(90deg,#378dff,#ba62e9,#ff462e)}
 figcaption{font-size:.81rem;color:#d6e2d8}
 figcaption button{border-bottom:1px dashed #d8b675;color:#ffdc98;font-weight:600;margin-left:5px}
 figcaption button:hover{border-bottom-style:solid}
@@ -138,18 +145,18 @@ footer{margin-top:1rem}
 <circle cx="227" cy="108" r="110"/><ellipse cx="227" cy="108" rx="181" ry="90"/><ellipse cx="227" cy="108" rx="212" ry="75" transform="rotate(-15 227 108)" stroke-dasharray="3 5"/><ellipse cx="227" cy="108" rx="212" ry="75" transform="rotate(15 227 108)" stroke-dasharray="3 5"/>
 </g>
 <g fill="#e8c883"><path id="star" d="M0-8Q0 0 7 0Q0 0 0 8Q0 0-7 0Q0 0 0-8" transform="translate(42 92)"/><path d="M408 84l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM154 176l1 5 5 1-5 1-1 5-1-5-5-1 5-1zM284 157l1 5 5 1-5 1-1 5-1-5-5-1 5-1z"/></g>
-<g stroke="#e6c176" stroke-width="2" fill="none">
-<path d="M227 207L227 146"/>
-<path d="M227 146L130 115"/>
-<path d="M227 146L324 115"/>
-<path d="M227 146L227 72"/>
-<path d="M130 115L65 147"/>
-<path d="M130 115L87 58"/>
-<path d="M130 115L155 37"/>
-<path d="M324 115L389 147"/>
-<path d="M324 115L367 58"/>
-<path d="M324 115L299 37"/>
-<path d="M227 72L227 12"/>
+<g class="tree-edges" stroke="#e6c176" stroke-width="2" fill="none">
+<path data-difference="11" d="M227 207L227 146"/>
+<path data-difference="10" d="M227 146L130 115"/>
+<path data-difference="1" d="M227 146L324 115"/>
+<path data-difference="9" d="M227 146L227 72"/>
+<path data-difference="8" d="M130 115L65 147"/>
+<path data-difference="2" d="M130 115L87 58"/>
+<path data-difference="7" d="M130 115L155 37"/>
+<path data-difference="6" d="M324 115L389 147"/>
+<path data-difference="3" d="M324 115L367 58"/>
+<path data-difference="5" d="M324 115L299 37"/>
+<path data-difference="4" d="M227 72L227 12"/>
 </g>
 <g transform="translate(227 207)" class="leaf"><circle r="15"/><text y="5">0</text></g>
 <g transform="translate(227 146)" class="branch"><circle r="15"/><text y="5">11</text></g>
@@ -177,7 +184,7 @@ footer{margin-top:1rem}
 <g transform="translate(227.0 42.0)"><circle r="10"/><text y="4">4</text></g>
 </g>
 </svg>
-<figcaption>A graceful tree with 11 edges. <button id="toggle" aria-pressed="false" hidden>Show differences</button></figcaption>
+<figcaption>A graceful tree with 11 edges. <button id="toggle" aria-pressed="false" hidden>Show differences</button><span class="tree-scale"><span>Blue: low</span><span aria-hidden="true"></span><span>Red: high</span></span></figcaption>
 </figure>
 </div></div>
 <main class="wrap">
@@ -447,7 +454,14 @@ function zoom(factor){
  $('#minus').disabled=scale===1;$('#plus').disabled=scale===8;
 }
 $('#plus').onclick=()=>zoom(scale*Math.SQRT2);$('#minus').onclick=()=>zoom(scale/Math.SQRT2);$('#fit').onclick=()=>zoom(1);
-$('#toggle').onclick=()=>{const show=$('figure').classList.toggle('show');$('#toggle').textContent=show?'Hide differences':'Show differences';$('#toggle').setAttribute('aria-pressed',String(show))};
+const treeFigure=$('#toggle').closest('figure');
+const heat=['#378dff','#6087ff','#7e7dff','#9474f9','#a96af1','#ba62e9',
+ '#cb58d6','#dc50bc','#eb48a0','#f7477e','#ff4c59','#ff462e'];
+const setHeat=(element,value,min,max)=>element.style.setProperty('--heat',heat[Math.round((value-min)/(max-min)*(heat.length-1))]);
+treeFigure.querySelectorAll('.tree-edges [data-difference]').forEach(edge=>setHeat(edge,Number(edge.dataset.difference),1,11));
+treeFigure.querySelectorAll('.leaf,.branch').forEach(node=>setHeat(node,Number(node.querySelector('text').textContent),0,11));
+treeFigure.querySelectorAll('.gaps > g').forEach(badge=>setHeat(badge,Number(badge.querySelector('text').textContent),1,11));
+$('#toggle').onclick=()=>{const show=treeFigure.classList.toggle('show');$('#toggle').textContent=show?'Hide differences':'Show differences';$('#toggle').setAttribute('aria-pressed',String(show))};
 $('#copy').onclick=async()=>{const url=location.href.split('#')[0]+page(current);try{await navigator.clipboard.writeText(url);$('#copy').textContent='Link copied'}catch{prompt('Copy this link',url)}};
 window.addEventListener('hashchange',()=>route());
 window.addEventListener('load',()=>{if(location.hash)window.scrollTo(0,0)},{once:true});
