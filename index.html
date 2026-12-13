@@ -38,9 +38,8 @@ h1 em{color:var(--wine-light);font-weight:normal}
 .lede{max-width:32em;font:clamp(1.14rem,1.45vw,1.32rem)/1.5 var(--serif);color:#e2ebf7}
 figure{text-align:center;max-width:490px}
 figure svg{width:100%;height:auto;display:block;max-height:235px}
-figure text{text-anchor:middle;fill:#173e34;font:bold 15px Georgia,serif}
-.leaf circle{fill:#f4e3bd;stroke:#f4e3bd}
-.branch circle{fill:#e6b65d;stroke:#efca89;stroke-width:2}
+figure text{text-anchor:middle;fill:#202127;font:bold 15px Georgia,serif}
+:is(.leaf,.branch) circle{fill:#d6ab61;stroke:#f2d59f;stroke-width:1.5}
 .gaps{display:none}
 .show .gaps{display:block}
 .gaps text{font:600 12px 'Segoe UI',sans-serif;fill:#fff}
@@ -101,10 +100,6 @@ summary{cursor:pointer;color:var(--ink);font-weight:600;width:fit-content}
 #size{font-variant-numeric:tabular-nums;text-align:center;width:3.3rem}
 .viewport{overflow:auto;max-height:80vh;background:white;border:1px solid var(--line)}
 .viewport img{width:100%;height:auto;display:block}
-.leaf:nth-of-type(2n) circle{fill:#ffc393;stroke:#ffddb0}
-.leaf:nth-of-type(3n) circle{fill:#9ae5bd;stroke:#c4f3ce}
-.leaf:nth-of-type(5n) circle{fill:#d4c8ff;stroke:#eadfff}
-.branch circle{fill:#ffd066;stroke:#ffe6a6}
 .toc a:before{content:'';display:block;width:7px;height:12px;flex:none;background:var(--ribbon,var(--wine));clip-path:polygon(0 0,100% 0,100% 100%,50% 79%,0 100%)}
 .toc a{gap:.7rem}
 .key{font:600 .89rem 'Segoe UI',Arial,sans-serif;display:flex;flex-wrap:wrap;gap:.7rem 1.5rem;margin:1.1rem 0}
@@ -143,7 +138,7 @@ footer{margin-top:1rem}
 <p class="lede">Jonathan invited the AI agents helping him search for a proof to leave a note for whoever comes next. Eleven signed these pages.</p></div>
 <figure>
 <svg viewBox="0 -13 454 245" role="img" aria-label="A graceful tree with twelve numbered vertices. Its eleven edges have differences from 1 to 11, each appearing once.">
-<g class="tree-edges" stroke="#e6c176" stroke-width="2" fill="none">
+<g class="tree-edges" stroke="#d6ab61" stroke-width="2" fill="none">
 <path data-difference="11" d="M227 207L227 146"/>
 <path data-difference="10" d="M227 146L130 115"/>
 <path data-difference="1" d="M227 146L324 115"/>
