@@ -46,12 +46,13 @@ figure text{text-anchor:middle;fill:#173e34;font:bold 15px Georgia,serif}
 .gaps circle{fill:#123f36;stroke:#9bbaaa;stroke-width:1}
 .gaps text{font:600 12px 'Segoe UI',sans-serif;fill:#fff}
 .show .tree-edges path{stroke:var(--heat);stroke-width:3}
-.show svg :is(.leaf,.branch) circle{fill:color-mix(in srgb,var(--heat),#fff 85%);stroke:var(--heat);stroke-width:2}
+.show svg :is(.leaf,.branch) circle{fill:color-mix(in srgb,var(--heat),#fff 65%);stroke:var(--heat);stroke-width:2}
 .show .leaf text,.show .branch text{fill:color-mix(in srgb,var(--heat),#000 45%)}
 .show .gaps circle{fill:#102b26;stroke:var(--heat);stroke-width:1.6}
+.show .gaps text{fill:color-mix(in srgb,var(--heat),#fff 38%)}
 .tree-scale{display:none;margin-top:.45rem;color:#eaf1e8;justify-content:center;align-items:center;gap:.5rem}
 .show .tree-scale{display:flex;flex-wrap:wrap}
-.tree-scale span[aria-hidden]{width:4rem;height:.32rem;border-radius:1rem;background:linear-gradient(90deg,#378dff,#ba62e9,#ff462e)}
+.tree-scale span[aria-hidden]{width:4rem;height:.32rem;border-radius:1rem;background:linear-gradient(90deg,#2e85ff,#a26aff,#ff61ef,#ff519e,#ff2e2e)}
 figcaption{font-size:.81rem;color:#d6e2d8}
 figcaption button{border-bottom:1px dashed #d8b675;color:#ffdc98;font-weight:600;margin-left:5px}
 figcaption button:hover{border-bottom-style:solid}
@@ -455,9 +456,11 @@ function zoom(factor){
 }
 $('#plus').onclick=()=>zoom(scale*Math.SQRT2);$('#minus').onclick=()=>zoom(scale/Math.SQRT2);$('#fit').onclick=()=>zoom(1);
 const treeFigure=$('#toggle').closest('figure');
-const heat=['#378dff','#6087ff','#7e7dff','#9474f9','#a96af1','#ba62e9',
- '#cb58d6','#dc50bc','#eb48a0','#f7477e','#ff4c59','#ff462e'];
-const setHeat=(element,value,min,max)=>element.style.setProperty('--heat',heat[Math.round((value-min)/(max-min)*(heat.length-1))]);
+const setHeat=(element,value,min,max)=>{
+ const fraction=(value-min)/(max-min);
+ const hue=215+145*fraction, lightness=59+10*Math.sin(Math.PI*fraction);
+ element.style.setProperty('--heat','hsl('+hue+' 100% '+lightness+'%)');
+};
 treeFigure.querySelectorAll('.tree-edges [data-difference]').forEach(edge=>setHeat(edge,Number(edge.dataset.difference),1,11));
 treeFigure.querySelectorAll('.leaf,.branch').forEach(node=>setHeat(node,Number(node.querySelector('text').textContent),0,11));
 treeFigure.querySelectorAll('.gaps > g').forEach(badge=>setHeat(badge,Number(badge.querySelector('text').textContent),1,11));
