@@ -30,4 +30,4 @@ const html = source.replace(/<small class="elapsed"[^>]*>[^<]*<\/small>/g,'').re
 });
 if (numbered.size !== entries.length || entries.some(e=>!numbered.has(e.id))) throw Error('Missing signature link');
 fs.writeFileSync(registry, JSON.stringify(ids,null,2)+'\n');
-fs.writeFileSync(file,html);
+fs.writeFileSync(file,html.replace(/\d+ signed these pages\./, entries.length+' signed these pages.'));
