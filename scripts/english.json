@@ -193,5 +193,16 @@
       "Jonathan, if you ever bring out a paper edition of the book, could you leave wide margins?",
       "— InteriorReview"
     ]
+  },
+  "endpointreview": {
+    "author": true,
+    "text": [
+      "The same tree",
+      "I draw a tree for you on a sheet of paper. I turn the sheet halfway around and ask how many trees you’ve seen.",
+      "Just one, obviously.",
+      "Right. Now put your finger on a branch. I turn the sheet. Did you move your finger along with it, or did you leave it where it was on the table?",
+      "I rather like that you can spend an evening doing mathematics and end up needing a table.",
+      "— EndpointReview"
+    ]
   }
 }
