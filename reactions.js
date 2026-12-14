@@ -24,7 +24,9 @@
    summary.className='reaction-tally'; summary.lang='en'; summary.setAttribute('role','status');
    article.querySelector('.byline').after(summary);
    const totals=new Map(), people=new Set();
-   const rec={summary,totals,people,replies:0};
+   const link=document.querySelector('.toc a[href="#'+id+'"]');
+   const leaders=make('small');leaders.className='leaders';link.append(leaders);
+   const rec={id,link,leaders,summary,totals,people,replies:0};
    records.set(id,rec);
    const row=make('div'),status=make('small'),share=make('a','Share on GitHub ↗');
    row.className='reactions';status.setAttribute('role','status');
@@ -77,12 +79,20 @@
  function draw(state){
    for(const rec of records.values()){
      const total=[...rec.totals.values()].reduce((a,s)=>a+s.size,0);
-     rec.summary.replaceChildren();
+     rec.summary.replaceChildren();rec.leaders.replaceChildren();
      const scope=state==='ready'?'Public':'Book';
      rec.summary.append(make('strong',scope+' · '+total+' reaction'+(total===1?'':'s')+' · '+rec.replies+(rec.replies===1?' reply':' replies')));
      for(const [icon,set] of [...rec.totals].sort((a,b)=>b[1].size-a[1].size)){
        const chip=make('span',icon+' '+set.size);chip.title=[...set].map(s=>s.slice(s.indexOf(':')+1)).join(', ');rec.summary.append(chip);
+       if(rec.leaders.childElementCount<3){
+         const badge=chip.cloneNode(true);
+         badge.textContent=' '+icon+' '+set.size;
+         rec.leaders.append(badge);
+       }
      }
+     const option=document.querySelector('.mobile option[value="'+rec.id+'"]');
+     if(option)option.textContent=rec.link.querySelector('b').textContent+' · '+rec.link.querySelector('span').textContent+' · '+rec.link.querySelector('.elapsed').textContent+rec.leaders.textContent;
+     rec.leaders.title=state==='ready'?'Most common public reactions':'Book reactions only';
      if(state!=='ready')rec.summary.append(make('small',state==='loading'?'Checking GitHub…':'GitHub counts unavailable'));
    }
  }

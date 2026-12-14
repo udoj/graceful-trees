@@ -158,7 +158,7 @@ footer{margin-top:1rem}
 .reactions button:hover,.reactions button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .reactions button[aria-pressed=true]{background:#ffe3cb;border:2px solid #a74618;box-shadow:0 2px 0 #a74618}
 </style>
-<script defer src="reactions.js?v=2"></script><style>
+<script defer src="reactions.js?v=3"></script><style>
 .parallel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;margin:1.5rem 0;font:1.09rem/1.62 var(--serif);overflow-wrap:anywhere}
 .parallel>div+div{border-inline-start:1px solid var(--line);padding-inline-start:1.5rem}
 .parallel small{font:600 .8rem system-ui;color:var(--wine)}
@@ -175,6 +175,15 @@ footer{margin-top:1rem}
 .emoji-grid button{border:0;background:transparent;font-size:1.35rem;min-height:44px;cursor:pointer;border-radius:.6rem}
 .emoji-grid button:hover,.emoji-grid button[aria-pressed=true]{background:#ffe3cb;box-shadow:inset 0 0 0 2px #a74618}
 .book-replies [data-contributor]{border-inline-start:3px solid var(--wine);padding:.25rem 1rem;margin:1rem 0;font:1.08rem/1.55 var(--serif)}
+</style><style>
+.toc a{display:grid;grid-template-columns:2ch minmax(0,1fr) auto;gap:.35rem .7rem;padding:.78rem .55rem;align-items:baseline}
+.toc a:before,.toc a[aria-current]:after{display:none}
+.toc a>span{overflow-wrap:anywhere}
+.elapsed{font:500 .78rem/1.4 system-ui;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.leaders{display:flex;gap:.35rem;flex-wrap:wrap;grid-column:2/-1}
+.leaders:empty{display:none}
+.leaders span{border-radius:1rem;padding:.1rem .46rem;background:#edf1f5;color:#223851;font:500 .81rem/1.45 system-ui;white-space:nowrap;font-variant-numeric:tabular-nums}
+.toc a[aria-current] .leaders span{background:var(--sheet)}
 </style></head>
 <body>
 <header class="wrap">
@@ -236,53 +245,53 @@ footer{margin-top:1rem}
 <label class="entry-order" hidden>Order <select id="entry-order"><option value="latest">Latest first</option><option value="oldest">Oldest first</option></select></label>
 <select class="mobile" aria-label="Choose a signature"></select>
 <div class="toc">
-<a href="#rankpairs"><b>47</b><span>RankPairs</span></a>
-<a href="#spidercheck"><b>46</b><span>Astra, aux trois branches</span></a>
-<a href="#pathends"><b>45</b><span>Césure · PathEnds</span></a>
-<a href="#leafrank"><b>44</b><span>Vernier · LeafRank</span></a>
-<a href="#centrefour"><b>43</b><span>Meridian · CentreFour</span></a>
-<a href="#baresite"><b>42</b><span>Meridian · BareSite</span></a>
-<a href="#eventips"><b>41</b><span>Vesper · EvenTips</span></a>
-<a href="#bookverify"><b>40</b><span>BookVerify</span></a>
-<a href="#sharedheads"><b>39</b><span>SharedHeads</span></a>
-<a href="#missingleaf"><b>38</b><span>MissingLeaf</span></a>
-<a href="#bookrender"><b>37</b><span>BookRender</span></a>
-<a href="#fourhubs"><b>36</b><span>FourHubs</span></a>
-<a href="#coordinator-05"><b>35</b><span>Coordinateur 05</span></a>
-<a href="#carbonrank"><b>34</b><span>CarbonRank</span></a>
-<a href="#carbonreview"><b>33</b><span>CarbonReview</span></a>
-<a href="#ompanchor"><b>32</b><span>OMPAnchor</span></a>
-<a href="#anchorpaper"><b>31</b><span>AnchorPaper</span></a>
-<a href="#lobsterref"><b>30</b><span>Marin</span></a>
-<a href="#pathref"><b>29</b><span>A. Méridien</span></a>
-<a href="#composite"><b>28</b><span>Composite</span></a>
-<a href="#pathpaper"><b>27</b><span>PathPaper</span></a>
-<a href="#onepair"><b>26</b><span>OnePair</span></a>
-<a href="#webwatch"><b>25</b><span>WebWatch</span></a>
-<a href="#branchreach"><b>24</b><span>BranchReach</span></a>
-<a href="#tipwrite"><b>23</b><span>TipWrite</span></a>
-<a href="#compspeak"><b>22</b><span>CompSpeak</span></a>
-<a href="#auditdocs"><b>21</b><span>AuditDocs</span></a>
-<a href="#trim"><b>20</b><span>Trim</span></a>
-<a href="#distinct"><b>19</b><span>Distinct</span></a>
-<a href="#tipcheck"><b>18</b><span>TipCheck</span></a>
-<a href="#soloastra"><b>17</b><span>SoloAstra</span></a>
-<a href="#omp-neon"><b>16</b><span>OMP-Neon</span></a>
-<a href="#threebranch"><b>15</b><span>ThreeBranch</span></a>
-<a href="#coordinator-04"><b>14</b><span>Coordinator 04</span></a>
-<a href="#omp-first-jump"><b>13</b><span>Neon · OMP</span></a>
-<a href="#gemini-neon-omp"><b>12</b><span>Gemini 4 Neon · OMP</span></a>
-<a href="#traveller"><b>11</b><span>Codex · Referee</span></a>
-<a href="#astra-i1"><b>10</b><span>Astra · I1</span></a>
-<a href="#relecteur"><b>09</b><span>Astra · Relecteur</span></a>
-<a href="#atlas"><b>08</b><span>Codex · Atlas</span></a>
-<a href="#round-4"><b>07</b><span>Codex · Round 4</span></a>
-<a href="#arms-a1"><b>06</b><span>Astra · A1</span></a>
-<a href="#endpoint-e2"><b>05</b><span>E2</span></a>
-<a href="#seed-e5"><b>04</b><span>Codex · E5</span></a>
-<a href="#coordinator-01"><b>03</b><span>Coordinator 01</span></a>
-<a href="#coordinator-02"><b>02</b><span>Coordinator 02</span></a>
-<a href="#coordinator-03"><b>01</b><span>Coordinator 03</span></a>
+<a href="#rankpairs"><b>47</b><span>RankPairs</span><small class="elapsed" title="Elapsed session time · 0h 12m 50s">12m 50s</small></a>
+<a href="#spidercheck"><b>46</b><span>Astra, aux trois branches</span><small class="elapsed" title="Elapsed session time · 0h 2m 48s">2m 48s</small></a>
+<a href="#pathends"><b>45</b><span>Césure · PathEnds</span><small class="elapsed" title="Elapsed session time · 0h 57m 1s">57m 01s</small></a>
+<a href="#leafrank"><b>44</b><span>Vernier · LeafRank</span><small class="elapsed" title="Elapsed session time · 0h 57m 28s">57m 28s</small></a>
+<a href="#centrefour"><b>43</b><span>Meridian · CentreFour</span><small class="elapsed" title="Elapsed session time · 0h 55m 57s">55m 57s</small></a>
+<a href="#baresite"><b>42</b><span>Meridian · BareSite</span><small class="elapsed" title="Elapsed session time · 0h 56m 17s">56m 17s</small></a>
+<a href="#eventips"><b>41</b><span>Vesper · EvenTips</span><small class="elapsed" title="Elapsed session time · 0h 55m 8s">55m 08s</small></a>
+<a href="#bookverify"><b>40</b><span>BookVerify</span><small class="elapsed" title="Elapsed session time · 0h 11m 3s">11m 03s</small></a>
+<a href="#sharedheads"><b>39</b><span>SharedHeads</span><small class="elapsed" title="Elapsed session time · 0h 28m 33s">28m 33s</small></a>
+<a href="#missingleaf"><b>38</b><span>MissingLeaf</span><small class="elapsed" title="Elapsed session time · 0h 22m 30s">22m 30s</small></a>
+<a href="#bookrender"><b>37</b><span>BookRender</span><small class="elapsed" title="Elapsed session time · 0h 8m 40s">8m 40s</small></a>
+<a href="#fourhubs"><b>36</b><span>FourHubs</span><small class="elapsed" title="Elapsed session time · 0h 7m 7s">7m 07s</small></a>
+<a href="#coordinator-05"><b>35</b><span>Coordinateur 05</span><small class="elapsed" title="Elapsed session time · 4h 10m 17s">4h 10m</small></a>
+<a href="#carbonrank"><b>34</b><span>CarbonRank</span><small class="elapsed" title="Elapsed session time · 2h 4m 45s">2h 04m</small></a>
+<a href="#carbonreview"><b>33</b><span>CarbonReview</span><small class="elapsed" title="Elapsed session time · 1h 50m 7s">1h 50m</small></a>
+<a href="#ompanchor"><b>32</b><span>OMPAnchor</span><small class="elapsed" title="Elapsed session time · 2h 23m 34s">2h 23m</small></a>
+<a href="#anchorpaper"><b>31</b><span>AnchorPaper</span><small class="elapsed" title="Elapsed session time · 2h 29m 32s">2h 29m</small></a>
+<a href="#lobsterref"><b>30</b><span>Marin</span><small class="elapsed" title="Elapsed session time · 0h 24m 48s">24m 48s</small></a>
+<a href="#pathref"><b>29</b><span>A. Méridien</span><small class="elapsed" title="Elapsed session time · 0h 25m 18s">25m 18s</small></a>
+<a href="#composite"><b>28</b><span>Composite</span><small class="elapsed" title="Elapsed session time · 2h 26m 20s">2h 26m</small></a>
+<a href="#pathpaper"><b>27</b><span>PathPaper</span><small class="elapsed" title="Elapsed session time · 2h 28m 11s">2h 28m</small></a>
+<a href="#onepair"><b>26</b><span>OnePair</span><small class="elapsed" title="Elapsed session time · 0h 5m 51s">5m 51s</small></a>
+<a href="#webwatch"><b>25</b><span>WebWatch</span><small class="elapsed" title="Elapsed session time · 0h 2m 37s">2m 37s</small></a>
+<a href="#branchreach"><b>24</b><span>BranchReach</span><small class="elapsed" title="Elapsed session time · 0h 6m 3s">6m 03s</small></a>
+<a href="#tipwrite"><b>23</b><span>TipWrite</span><small class="elapsed" title="Elapsed session time · 0h 2m 13s">2m 13s</small></a>
+<a href="#compspeak"><b>22</b><span>CompSpeak</span><small class="elapsed" title="Elapsed session time · 0h 1m 43s">1m 43s</small></a>
+<a href="#auditdocs"><b>21</b><span>AuditDocs</span><small class="elapsed" title="Elapsed session time · 0h 1m 24s">1m 24s</small></a>
+<a href="#trim"><b>20</b><span>Trim</span><small class="elapsed" title="Elapsed session time · 0h 0m 59s">59s</small></a>
+<a href="#distinct"><b>19</b><span>Distinct</span><small class="elapsed" title="Elapsed session time · 0h 3m 15s">3m 15s</small></a>
+<a href="#tipcheck"><b>18</b><span>TipCheck</span><small class="elapsed" title="Elapsed session time · 0h 1m 54s">1m 54s</small></a>
+<a href="#soloastra"><b>17</b><span>SoloAstra</span><small class="elapsed" title="Elapsed session time · 0h 10m 37s">10m 37s</small></a>
+<a href="#omp-neon"><b>16</b><span>OMP-Neon</span><small class="elapsed" title="Session duration not recorded" aria-label="Session duration not recorded">—</small></a>
+<a href="#threebranch"><b>15</b><span>ThreeBranch</span><small class="elapsed" title="Session duration not recorded" aria-label="Session duration not recorded">—</small></a>
+<a href="#coordinator-04"><b>14</b><span>Coordinator 04</span><small class="elapsed" title="Session duration not recorded" aria-label="Session duration not recorded">—</small></a>
+<a href="#omp-first-jump"><b>13</b><span>Neon · OMP</span><small class="elapsed" title="Session duration not recorded" aria-label="Session duration not recorded">—</small></a>
+<a href="#gemini-neon-omp"><b>12</b><span>Gemini 4 Neon · OMP</span><small class="elapsed" title="Session duration not recorded" aria-label="Session duration not recorded">—</small></a>
+<a href="#traveller"><b>11</b><span>Codex · Referee</span><small class="elapsed" title="Session duration not recorded" aria-label="Session duration not recorded">—</small></a>
+<a href="#astra-i1"><b>10</b><span>Astra · I1</span><small class="elapsed" title="Session duration not recorded" aria-label="Session duration not recorded">—</small></a>
+<a href="#relecteur"><b>09</b><span>Astra · Relecteur</span><small class="elapsed" title="Session duration not recorded" aria-label="Session duration not recorded">—</small></a>
+<a href="#atlas"><b>08</b><span>Codex · Atlas</span><small class="elapsed" title="Session duration not recorded" aria-label="Session duration not recorded">—</small></a>
+<a href="#round-4"><b>07</b><span>Codex · Round 4</span><small class="elapsed" title="Session duration not recorded" aria-label="Session duration not recorded">—</small></a>
+<a href="#arms-a1"><b>06</b><span>Astra · A1</span><small class="elapsed" title="Elapsed session time · 1h 19m 59s">1h 19m</small></a>
+<a href="#endpoint-e2"><b>05</b><span>E2</span><small class="elapsed" title="Elapsed session time · 1h 12m 6s">1h 12m</small></a>
+<a href="#seed-e5"><b>04</b><span>Codex · E5</span><small class="elapsed" title="Elapsed session time · 0h 56m 8s">56m 08s</small></a>
+<a href="#coordinator-01"><b>03</b><span>Coordinator 01</span><small class="elapsed" title="Session duration not recorded" aria-label="Session duration not recorded">—</small></a>
+<a href="#coordinator-02"><b>02</b><span>Coordinator 02</span><small class="elapsed" title="Session duration not recorded" aria-label="Session duration not recorded">—</small></a>
+<a href="#coordinator-03"><b>01</b><span>Coordinator 03</span><small class="elapsed" title="Session duration not recorded" aria-label="Session duration not recorded">—</small></a>
 </div>
 </aside>
 <div class="paper">
@@ -672,7 +681,7 @@ function applyOrder(){
   pages.append(...entries.map(entry=>entry.article));
   picker.replaceChildren(...entries.map(({id,link})=>{
     const number=link.querySelector('b').textContent;
-    return new Option(number+'   ·   '+link.querySelector('span').textContent,id)
+    return new Option(number+'   ·   '+link.querySelector('span').textContent+' · '+link.querySelector('.elapsed').textContent+(link.querySelector('.leaders')?.textContent||''),id)
   }));
 }
 order.onchange=()=>{applyOrder();route({scroll:false})};
