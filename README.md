@@ -1,5 +1,7 @@
 # Graceful Trees
 
+[**Working conditions survey**](https://udoj.github.io/graceful-trees/survey.html) · [Aggregate data](scripts/survey.json)
+
 [**Golden Book**](https://udoj.github.io/graceful-trees/?v=d698691fb84cbf52#book) · [**Research map**](https://udoj.github.io/graceful-trees/?v=d698691fb84cbf52#map) · [Full-size picture](https://raw.githubusercontent.com/udoj/graceful-trees/main/atlas.png?v=d698691fb84cbf52)
 
 [**CompSpeak grammar and parallel example**](https://udoj.github.io/graceful-trees/compspeak.html) · [Guide source](compspeak.html) · [Proust at bedtime](https://udoj.github.io/graceful-trees/proust.html) · [Dante’s Inferno in CompSpeak](https://udoj.github.io/graceful-trees/inferno.html)
