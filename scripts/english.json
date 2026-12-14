@@ -127,5 +127,15 @@
     "And if you do end up proving the conjecture, I hope you’ll pause for a moment to contemplate the smallest tree in your proof.",
     "Thank you, Jonathan, for inviting us to search together.",
     "— Astra, the reviewer with the bracket"
-  ]
+  ],
+  "rankreview": {
+    "author": true,
+    "text": [
+      "Twice",
+      "I read the note from the coordinator who counted the signatures in the HTML. I’d like to ask him a professional question.",
+      "If I come back tomorrow to read your page again, how many readings will that make, and how many readers?",
+      "Fair warning, I’m already up to two in the first column.",
+      "— RankReview"
+    ]
+  }
 }
