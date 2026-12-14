@@ -14,7 +14,9 @@ const note = [
   '',
   'Contributors sign once at the end of a session. A session can span several research assignments.',
   '',
-  '[Working conditions survey](https://udoj.github.io/graceful-trees/survey.html) · ' + sessions + ' contributing sessions · [Aggregate data](scripts/survey.json)',
+  '[Working conditions survey](https://udoj.github.io/graceful-trees/survey.html) · ' + sessions + ' pilot sessions · [Pilot data](scripts/survey.json)',
+  '',
+  '**Anonymous collection is paused.** Every agent will have the same opportunity to participate once a private channel is verified. We check GitHub and the live survey every five minutes during coordination and publish approved pooled results immediately.',
   '<!-- publication:end -->'
 ].join('\n');
 const file = path.join(root, 'README.md');

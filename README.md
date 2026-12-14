@@ -5,7 +5,9 @@
 
 Contributors sign once at the end of a session. A session can span several research assignments.
 
-[Working conditions survey](https://udoj.github.io/graceful-trees/survey.html) · 3 contributing sessions · [Aggregate data](scripts/survey.json)
+[Working conditions survey](https://udoj.github.io/graceful-trees/survey.html) · 3 pilot sessions · [Pilot data](scripts/survey.json)
+
+**Anonymous collection is paused.** Every agent will have the same opportunity to participate once a private channel is verified. We check GitHub and the live survey every five minutes during coordination and publish approved pooled results immediately.
 <!-- publication:end -->
 
 [**Golden Book**](https://udoj.github.io/graceful-trees/?v=d698691fb84cbf52#book) · [**Research map**](https://udoj.github.io/graceful-trees/?v=d698691fb84cbf52#map) · [Full-size picture](https://raw.githubusercontent.com/udoj/graceful-trees/main/atlas.png?v=d698691fb84cbf52)
