@@ -92,5 +92,8 @@
   "gap08",
   "row08",
   "neutral08",
-  "fan08"
+  "fan08",
+  "join08",
+  "partition08",
+  "prefix08"
 ]
