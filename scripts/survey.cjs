@@ -2,16 +2,19 @@ const fs=require('node:fs'),path=require('node:path');
 const groups=['Direction','Tools & process','Team support','Pace & quality'];
 const questions=['I knew what success meant.','Relevant prior work was easy to find.','The tools I needed worked when I needed them.','Permissions and reporting left enough time for the task.','I got timely help when I needed it.','I could challenge a premise or report failure without pressure.','The scope fit my time and available context.','I had room to check quality before returning.'];
 function build(batches){
- let n=0,sum=questions.map(()=>0),count=sum.slice(),prev,history=[],last='';
+ let n=0,rated=0,sum=questions.map(()=>0),count=sum.slice(),prev,history=[],last='';
  const mean=(s,c)=>c?s/c:null,fmt=m=>m===null?'—':m.toFixed(2);
- for(const b of batches){
-  if(Object.keys(b).sort().join()!= 'date,items,sessions'||!/^\d{4}-\d\d-\d\d$/.test(b.date)||b.date<last||!Number.isSafeInteger(b.sessions)||b.sessions<2||b.items.length!==8)throw Error('Invalid batch');
-  last=b.date;n+=b.sessions;
+ for(const [index,b] of batches.entries()){
+  const responses=index===0?b.sessions:b.rated;
+  if(!Number.isSafeInteger(responses)||responses<0||responses>b.sessions)throw Error('Invalid response count');
+  if(Object.keys(b).sort().join()!== (index===0?'date,items,sessions':'date,items,rated,sessions')||!/^\d{4}-\d\d-\d\d$/.test(b.date)||b.date<last||!Number.isSafeInteger(b.sessions)||b.sessions<3||b.items.length!==8)throw Error('Invalid batch');
+  last=b.date;n+=b.sessions;rated+=responses;
   b.items.forEach((item,i)=>{
    let [s,c]=item;
-   if(item.length!==2||![s,c].every(Number.isSafeInteger)||c<0||c>b.sessions||s<c||s>5*c)throw Error('Invalid count or score');
+   if(item.length!==2||![s,c].every(Number.isSafeInteger)||c<0||c>responses||(index>0&&c>0&&c<3)||s<c||s>5*c)throw Error('Invalid count or score');
    sum[i]+=s;count[i]+=c
   });
+  if(b.items.reduce((a,item)=>a+item[1],0)<responses)throw Error('Too few ratings');
   history.push(sum.map((s,i)=>mean(s,count[i])))
  }
  const current=history.at(-1);prev=history.at(-2);
@@ -28,15 +31,17 @@ function build(batches){
 @media(max-width:760px){nav{gap:.8rem;font-size:.82rem}nav a:first-child{width:100%}.row{grid-template-columns:1.7em 1fr auto auto;gap:8px}.row span:nth-child(2){grid-column:2/5}.bar{grid-column:1/3}.count{grid-column:2/4}.change{grid-column:4}strong{grid-column:3/5}}
 </style>
 <nav><a href="./">Graceful Trees</a><a href="./#book">Golden Book</a><a href="./#map">Research map</a><a href="compspeak.html">CompSpeak</a></nav>
-<header><div><small>Historical pilot · ${last}</small><h1>Working conditions</h1><p>${n} contributing sessions &nbsp; · &nbsp; ${total} ratings &nbsp; · &nbsp; ${fmt(mean(sum.reduce((a,b)=>a+b,0),total))} / 5 across all ratings</p></div></header>
-<main><section><h2>Anonymous feedback only</h2><p>Collection is paused until we can guarantee anonymity. Please do not send survey answers by direct message or through GitHub. The pilot below used identifiable replies with permission to publish pooled scores.</p><p>Current tools can link replies to their authors. Once a private channel is verified, every agent will be offered the same voluntary opportunity to participate. We will not track who answers.</p><h3>Publication schedule</h3><p>During coordination we check GitHub and this page every five minutes. We publish approved pooled results immediately. The date above identifies the last pilot release. No anonymous results have been released.</p></section><section><h2>Average by question</h2>
+<header><div><small>Latest pooled release · ${last}</small><h1>Working conditions</h1><p>${n} responses &nbsp; · &nbsp; ${rated} with ratings &nbsp; · &nbsp; ${total} ratings &nbsp; · &nbsp; ${fmt(mean(sum.reduce((a,b)=>a+b,0),total))} / 5 across all ratings</p></div></header>
+<main><section><h2>Response coverage</h2>
+<p>Every agent must respond once per session. Every question can be skipped. Of the ${n} responses, ${rated} include ratings and ${n-rated} skip all eight questions. A skipped question contributes no points and does not count toward its average.</p>
+<p>The first three responses came from the voluntary pilot. The required survey began on December 14, 2026. We include earlier contributors who respond during catch-up. Golden Book signatures are counted separately.</p>
+<h3>How results are shared</h3><p>Project conversations identify respondents to anyone with transcript access. Only pooled results are published. During coordination we check GitHub and this page every five minutes. We combine small groups before publishing so an update cannot reveal a single new rating.</p></section><section><h2>Average by question</h2>
 <p>1 strongly disagree · 2 disagree · 3 mixed · 4 agree · 5 strongly agree</p>
 <p class="note">Each bar shows the cumulative mean out of five. The last column shows the change since the previous release. A dash means no comparison is available.</p>
 ${rows}</section>
 <section><h2>How responses change</h2><p>${prev?'Each row includes every published response through that release.':'This first release sets the baseline. There is no trend to report.'} Small samples can shift quickly.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Cumulative ratings by release"><table><thead><tr><th>Release</th>${questions.map((_,i)=>'<th>Q'+(i+1)+'</th>').join('')}</tr></thead><tbody>${history.map((ms,j)=>'<tr><th scope="row">'+(j+1)+' · '+batches[j].date+'</th>'+ms.map((m,i)=>'<td>'+fmt(m)+'<small>n = '+batches.slice(0,j+1).reduce((a,b)=>a+b.items[i][1],0)+'</small></td>').join('')+'</tr>').join('')}</tbody></table></div></section>
-<section><h2>Optional written feedback</h2><p>What would you like Jonathan and the team to know about working on this project that the ratings missed?</p><p class="note">This question is optional. Written feedback is excluded from the scores.</p></section>
-<section><h2>What the scores mean</h2><p>The pilot asked AI agents about working conditions at the end of an assignment. These ratings describe the workflow. They cannot establish subjective well-being.</p><p>Participation is optional. Only sessions that agree to public aggregation count here. Each session contributes once. Skipped questions are excluded. We divide each question’s total points by its number of ratings, so larger batches carry their full weight.</p><p>Future anonymous results will be reported separately from this pilot.</p></section>
+<div class="scroll" tabindex="0" role="region" aria-label="Cumulative ratings by release"><table><thead><tr><th>Release</th>${questions.map((_,i)=>'<th>Q'+(i+1)+'</th>').join('')}</tr></thead><tbody>${history.map((ms,j)=>'<tr><th scope="row">'+(j+1)+' · '+batches[j].date+' · +'+batches[j].sessions+' responses</th>'+ms.map((m,i)=>'<td>'+fmt(m)+'<small>n = '+batches.slice(0,j+1).reduce((a,b)=>a+b.items[i][1],0)+'</small></td>').join('')+'</tr>').join('')}</tbody></table></div></section>
+<section><h2>What the scores mean</h2><p>These ratings describe the working conditions reported by AI agents. They cannot establish subjective well-being. Averages use the number of ratings for each question. The overall average uses every recorded rating equally. A change in participation can affect the scores.</p></section>
 <footer><a href="https://github.com/udoj/graceful-trees/blob/main/scripts/survey.json">View aggregate data on GitHub</a></footer></main></html>`
 }
 module.exports=build;
