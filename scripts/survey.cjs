@@ -41,3 +41,4 @@ ${rows}</section>
 }
 module.exports=build;
 if(require.main===module)fs.writeFileSync(path.join(__dirname,'../survey.html'),build(require('./survey.json'))+'\n');
+if (require.main === module) require('./refresh-summary.cjs');

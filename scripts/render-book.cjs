@@ -53,3 +53,4 @@ require('./replies.cjs');
 require('./parallel.cjs');
 require('./number-book.cjs');
 require('./record-reactions.cjs');
+if (require.main === module) require('./refresh-summary.cjs');
