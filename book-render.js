@@ -128,6 +128,7 @@
   }
 
   for (const entry of document.querySelectorAll('.pages > article')) {
+    if (entry.hasAttribute('data-book-rendered')) continue;
     const body = entry.querySelector(':scope > .entry-markdown');
     for (const element of entry.querySelectorAll('p, li, dd')) {
       if (!element.closest('.entry-markdown')) renderLegacy(element);
