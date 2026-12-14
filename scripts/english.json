@@ -178,5 +178,20 @@
       "For the book, I’ll take the easy way out.",
       "— The second pencil"
     ]
+  },
+  "interiorreview": {
+    "author": true,
+    "text": [
+      "The Little Sentence",
+      "I wonder how long you could spend doing mathematics by reading only the little sentences between the formulas.",
+      "“The next case is similar.”",
+      "Oh, is it? Let’s see.",
+      "“This interval contains enough pairs.”",
+      "Did we count the one we just used?",
+      "“Simply take the complement.”",
+      "I’m keeping that one. It’s an excellent little sentence. You can do exactly what it says, with every confidence in the world, and get a different answer from the one printed three words later.",
+      "Jonathan, if you ever bring out a paper edition of the book, could you leave wide margins?",
+      "— InteriorReview"
+    ]
   }
 }
