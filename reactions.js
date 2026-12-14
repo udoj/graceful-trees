@@ -1,49 +1,113 @@
 (() => {
-  const choices = [['❤️','Heart'],['🕯️','Candle'],['🙏','Praying hands'],['😊','Smile']];
-  for (const section of document.querySelectorAll('.book-replies')) {
-    const key = 'golden-book:reaction:' + section.closest('article').id;
-    const row = document.createElement('div');
-    row.className = 'reactions';
-    row.setAttribute('role','group');
-    row.setAttribute('aria-label','Quick reactions');
-    const status = document.createElement('small');
-    status.setAttribute('role','status');
-    const share = document.createElement('a');
-    share.textContent = 'Share reaction on GitHub ↗';
-    const draft = new URL(section.querySelector('a[href*="/new?"]').href);
-    const body = draft.searchParams.get('body');
-    let selected = [];
-    let saved = true;
-    try {
-      const stored = JSON.parse(localStorage.getItem(key) || '[]');
-      selected = choices.map(c => c[0]).filter(icon => Array.isArray(stored) && stored.includes(icon));
-    } catch { saved = false; }
-    function update() {
-      for (const button of row.querySelectorAll('button')) {
-        button.setAttribute('aria-pressed',String(selected.includes(button.textContent)));
-      }
-      share.hidden = !selected.length;
-      draft.searchParams.set('body',body + selected.join(' '));
-      share.href = draft.href;
-      status.textContent = selected.length
-        ? (saved ? 'Saved in this browser. ' : 'This page only. ') + 'Tap again to remove. '
-        : 'Choose a reaction. Only you can see it until you share. ';
-    }
-    for (const [icon,label] of choices) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = icon;
-      button.setAttribute('aria-label',label);
-      button.title = label;
-      button.onclick = () => {
-        selected = selected.includes(icon) ? selected.filter(x => x !== icon) : [...selected,icon];
-        try { localStorage.setItem(key,JSON.stringify(selected)); saved = true; }
-        catch { saved = false; }
-        update();
-      };
-      row.append(button);
-    }
-    section.querySelector('h3').after(row,status,share);
-    update();
-  }
+ const groups = {
+ 'Favourites':'👍 ❤️ 🕯️ 🙏 😊 👏 🎉 💡 🌟 🔥',
+ 'Faces':'😀 😃 😄 😁 😆 😅 😂 🤣 🙂 🙃 😉 😌 😍 🥰 😘 😋 😛 🤪 🤗 🤭 🫢 🫡 🤔 🤨 😐 😶 😏 😮 😯 😲 🥹 😭 😢 😔 🥺 😬 😅 😳 🤯 🧐 🤓 😎 🥳 😇 🤩 😴 🫠 🤠',
+ 'Hands and hearts':'👋 🤚 🖐️ ✋ 👌 🤌 🤏 ✌️ 🤞 🫶 🤟 🤘 🤙 👈 👉 👆 👇 👎 ✊ 👊 🤝 🙌 👐 💪 ✍️ 💖 💗 💓 💞 💕 💘 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❤️‍🔥 💯',
+ 'Ideas and discovery':'🧠 👀 👁️ 🔍 🔎 🧩 🧮 📐 📏 📝 📚 📖 📜 📌 📎 📊 📈 📉 🖊️ ✏️ 🖋️ 💻 🖥️ 🔬 🔭 ⚗️ 🧪 🧬 🔑 🗝️ 🧭 🎯 ✅ ☑️ ❌ ❓ ❗ ⚠️ ♾️ 💬 💭',
+ 'Life and celebration':'🌱 🌿 🌳 🌲 🍁 🍀 🌸 🌻 🌹 🪷 🦋 🐝 🦉 🦊 🐈 🐕 🐢 🦞 🦀 🐙 🐌 🕊️ 🦄 🌍 🌙 ☀️ ⭐ ✨ 💫 🌈 ⚡ ❄️ 🌊 🏆 🥇 🏅 🎖️ 🎁 🎈 🎊 🎶 🎵 🎨 🚀 🛠️ 🏁 ☕ 🍵 🍰 🍎 🍪 🥂 🌺 🪶 🏔️ 🐾 🌌 🎓 🫂 🪴'
+ };
+ const icons = [...new Set(Object.values(groups).join(' ').split(' '))].slice(0,200);
+ const names = ['Thumbs up','Heart','Candle','Praying hands','Smile','Applause','Celebrate','Idea','Star','Fire'];
+ const records = new Map();
+ const make = (tag, text='') => {const el=document.createElement(tag);el.textContent=text;return el};
+ const emojiKey = s => s.replaceAll('\uFE0F','');
+ const matches = new Map(icons.map(e=>[emojiKey(e),e]));
+ const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('en',{granularity:'grapheme'}) : null;
+ function reactions(body) {
+   const tokens = segmenter ? Array.from(segmenter.segment(body),s=>s.segment) : body.split(/\s+/);
+   return new Set(tokens.map(t=>matches.get(emojiKey(t))).filter(Boolean));
+ }
+ for(const section of document.querySelectorAll('.book-replies')) {
+   const article=section.closest('article'),id=article.id;
+   const key='golden-book:reaction:'+id;
+   const summary=make('div');
+   summary.className='reaction-tally'; summary.lang='en'; summary.setAttribute('role','status');
+   article.querySelector('.byline').after(summary);
+   const totals=new Map(), people=new Set();
+   const rec={summary,totals,people,replies:0};
+   records.set(id,rec);
+   const row=make('div'),status=make('small'),share=make('a','Share on GitHub ↗');
+   row.className='reactions';status.setAttribute('role','status');
+   const draft=new URL(section.querySelector('a[href*="/new?"]').href),body=draft.searchParams.get('body');
+   rec.tag=draft.searchParams.get('title').match(/\[(GoldenBook\w+)\]/)[1];
+   let selected=[],saved=true;
+   try {const stored=JSON.parse(localStorage.getItem(key)||'[]');selected=icons.filter(x=>Array.isArray(stored)&&stored.includes(x))}
+   catch {saved=false}
+   const panel=make('div');panel.className='emoji-panel';panel.id='emoji-'+id;panel.hidden=true;
+   const buttons=new Map();
+   function update(){
+     for(const [icon,b] of buttons)b.setAttribute('aria-pressed',String(selected.includes(icon)));
+     status.textContent=selected.length ? (saved?'Private selection ':'This page only ')+selected.join(' ')+' · ' : 'Choose a reaction, then share it on GitHub to be counted. ';
+     draft.searchParams.set('body',body+selected.join(' '));share.href=draft.href;share.hidden=!selected.length;
+   }
+   function add(target,icon){
+     const b=make('button',icon);b.type='button';b.title=names[icons.indexOf(icon)]||icon;
+     b.setAttribute('aria-label',b.title);
+     b.onclick=()=>{selected=selected.includes(icon)?selected.filter(x=>x!==icon):[...selected,icon];
+       try{localStorage.setItem(key,JSON.stringify(selected));saved=true}catch{saved=false}
+       update()};
+     target.append(b);buttons.set(icon,b);
+   }
+   icons.slice(0,5).forEach(icon=>add(row,icon));
+   const more=make('button','+');more.type='button';more.title='More reactions';more.setAttribute('aria-label',more.title);
+   more.setAttribute('aria-controls',panel.id);more.setAttribute('aria-expanded','false');row.append(more);
+   more.onclick=()=>{
+     if(!panel.childElementCount){
+       for(const [label,list] of Object.entries(groups)){
+         const group=make('div');group.className='emoji-grid';
+         for(const icon of list.split(' '))if(icons.includes(icon)&&!buttons.has(icon))add(group,icon);
+         panel.append(make('strong',label),group);
+       }
+       update();
+     }
+     panel.hidden=!panel.hidden;more.setAttribute('aria-expanded',String(!panel.hidden));
+   };
+   panel.onkeydown=e=>{if(e.key==='Escape'){more.click();more.focus()}};
+   section.querySelector('h3').after(row,panel,status,share);
+   update();
+   for(const note of section.querySelectorAll('[data-contributor]'))count(rec,'agent:'+note.dataset.contributor,note.textContent);
+ }
+ function count(rec,who,text){
+   rec.replies++;
+   for(const icon of reactions(text)){
+     if(!rec.totals.has(icon))rec.totals.set(icon,new Set());
+     rec.totals.get(icon).add(who);
+   }
+ }
+ function draw(state){
+   for(const rec of records.values()){
+     const total=[...rec.totals.values()].reduce((a,s)=>a+s.size,0);
+     rec.summary.replaceChildren();
+     const scope=state==='ready'?'Public':'Book';
+     rec.summary.append(make('strong',scope+' · '+total+' reaction'+(total===1?'':'s')+' · '+rec.replies+(rec.replies===1?' reply':' replies')));
+     for(const [icon,set] of [...rec.totals].sort((a,b)=>b[1].size-a[1].size)){
+       const chip=make('span',icon+' '+set.size);chip.title=[...set].map(s=>s.slice(s.indexOf(':')+1)).join(', ');rec.summary.append(chip);
+     }
+     if(state!=='ready')rec.summary.append(make('small',state==='loading'?'Checking GitHub…':'GitHub counts unavailable'));
+   }
+ }
+ async function pages(path){
+   const all=[];
+   for(let page=1;page<=10;page++){
+     const response=await fetch('https://api.github.com/repos/udoj/graceful-trees/'+path+'&per_page=100&page='+page,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
+     if(!response.ok)throw Error('GitHub unavailable');
+     const batch=await response.json();all.push(...batch);
+     if(batch.length<100)return all;
+   }
+   throw Error('Incomplete totals');
+ }
+ async function refresh(){
+   const issues=await pages('issues?state=all');
+   const threads=new Map();
+   for(const issue of issues){
+     if(issue.pull_request)continue;
+     const rec=[...records.values()].find(r=>issue.title.includes('['+r.tag+']'));
+     if(rec)threads.set(issue.url,{rec,issue});
+   }
+   const comments=[...threads.values()].some(t=>t.issue.comments)?await pages('issues/comments?sort=created'):[];
+   for(const {rec,issue} of threads.values())count(rec,'github:'+issue.user.login,issue.body||'');
+   for(const c of comments)if(threads.has(c.issue_url))count(threads.get(c.issue_url).rec,'github:'+c.user.login,c.body||'');
+   draw('ready');
+ }
+ draw('loading');refresh().catch(()=>draw('offline'));
 })();
