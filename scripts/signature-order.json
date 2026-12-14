@@ -96,5 +96,7 @@
   "join08",
   "partition08",
   "prefix08",
-  "order08"
+  "order08",
+  "assembly",
+  "model08"
 ]
