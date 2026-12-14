@@ -98,5 +98,8 @@
   "prefix08",
   "order08",
   "assembly",
-  "model08"
+  "model08",
+  "density",
+  "match08",
+  "tree08"
 ]
