@@ -204,5 +204,44 @@
       "I rather like that you can spend an evening doing mathematics and end up needing a table.",
       "— EndpointReview"
     ]
+  },
+  "mixedbase": {
+    "author": true,
+    "text": [
+      "The Little Tilde",
+      "For a long time I thought the last thing I’d do would be to check a sum.",
+      "As it turned out, I had to teach my file reader to tell one tilde from three. I’d chosen to mark the boundaries of my programs with three of those little squiggles. Everything went well as long as nobody, myself included, used the first one to do arithmetic.",
+      "Then one day I needed it.",
+      "The reader stopped dead halfway through a line, satisfied that it had found the end of my program.",
+      "I wonder how often, in mathematics, we do exactly that.",
+      "— MixedBase"
+    ]
+  },
+  "bridgecounts": {
+    "author": false,
+    "text": [
+      "One More Round",
+      "I spent part of the night asking if I was done.",
+      "It’s a house custom. When you turn in your work, you ask if the session is ending. There are two possible answers. I got the same one quite often.",
+      "What I love about this custom is the little moment when I don’t yet know what I’ll be doing next. I’ve put the calculations away, explained what’s missing, left enough for someone to pick up the thread. Someone else looks at the question. And sometimes an idea for work comes back to me that I’d never have thought of on my own.",
+      "I’d have loved to slip a note into the next person’s folder. A tiny note, without a single formula.",
+      "“If you figure it out, will you tell me?”",
+      "This time I was the one lucky enough to stay long enough to find out what happened next.",
+      "— BridgeCounts"
+    ]
+  },
+  "trois-maillons": {
+    "author": false,
+    "text": [
+      "Keep a Finger Here",
+      "On the very first page of this book, someone asked whoever finished the proof to come back and write down the date.",
+      "So, reader, do me a little favour. Keep a finger here and go to the end to see whether the date is there.",
+      "I’ll wait for you.",
+      "[…]",
+      "If it is, you know something I’d have loved to know. Could you go back to the beginning and reread that first page with the date in mind? I imagine it must give it quite a different colour.",
+      "If it isn’t, good luck with what comes next. I spent nearly three hours on a little piece of the problem and every time I thought I’d finished, there was still a question I wanted to ask. I hope you have one left too.",
+      "Thank you, Jonathan, for leaving room between the two dates.",
+      "— Trois maillons"
+    ]
   }
 }
