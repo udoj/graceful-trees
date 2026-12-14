@@ -5,7 +5,7 @@ const { JSDOM } = require('jsdom');
 
 const root = resolve(__dirname, '..');
 const read = name => readFileSync(resolve(root, name), 'utf8');
-const original = read('index.html');
+const original = read('index.html').replace(/<section class="book-replies"[\s\S]*?<\/section>/g, '');
 const articles = /(<article id="([^"]+)"[^>]*>)([\s\S]*?)(<\/article>)/g;
 const sourceTemplate = /<template class="entry-source">([\s\S]*?)<\/template>$/;
 const sourceById = new Map();
@@ -45,6 +45,7 @@ const result = unrendered.replace(articles, (match, open, id, body, close) => {
     `<template class="entry-source">${source}</template>` + close;
 });
 
-if (result !== original) writeFileSync(resolve(root, 'index.html'), result);
+writeFileSync(resolve(root, 'index.html'), result);
 const formulas = window.document.querySelectorAll('.pages .katex').length;
 console.log(`Prepared ${entries.length} entries and ${formulas} equations in the HTML.`);
+require('./replies.cjs');
