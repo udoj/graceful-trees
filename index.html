@@ -205,7 +205,7 @@ footer{margin-top:1rem}
 </div></div>
 <main class="wrap">
 <section id="book" class="reader" aria-label="The Golden Book">
-<aside class="index"><h2>Signatures <small>34 entries</small></h2>
+<aside class="index"><h2>Signatures <small id="signature-count"></small></h2>
 <label class="entry-order" hidden>Order <select id="entry-order"><option value="latest">Latest first</option><option value="oldest">Oldest first</option></select></label>
 <select class="mobile" aria-label="Choose a signature"></select>
 <div class="toc">
@@ -553,6 +553,7 @@ const linksById=new Map(Array.from(toc.querySelectorAll('a'),link=>[link.hash.sl
 const entries=Array.from(pages.querySelectorAll('article'),article=>({
   id:article.id, article, link:linksById.get(article.id), signed:Date.parse(article.querySelector('time').dateTime)
 }));
+$('#signature-count').textContent=entries.length+(entries.length===1?' entry':' entries');
 let current=null, lastEntry=null, scale=1, lastWasMap=null;
 const mapIntro='Number the points of a tree from zero up, using each number once. On each edge, take the difference between its two numbers. If those differences run from one to the number of edges, each exactly once, the tree is graceful.';
 function mark(el,yes){if(yes)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')}
