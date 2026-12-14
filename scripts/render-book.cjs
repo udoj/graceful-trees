@@ -51,3 +51,4 @@ console.log(`Prepared ${entries.length} entries and ${formulas} equations in the
 require('./replies.cjs');
 
 require('./parallel.cjs');
+require('./number-book.cjs');
