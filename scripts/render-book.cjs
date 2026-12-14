@@ -52,3 +52,4 @@ require('./replies.cjs');
 
 require('./parallel.cjs');
 require('./number-book.cjs');
+require('./record-reactions.cjs');

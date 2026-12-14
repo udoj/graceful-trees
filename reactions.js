@@ -9,6 +9,7 @@
  const icons = [...new Set(Object.values(groups).join(' ').split(' '))].slice(0,200);
  const names = ['Thumbs up','Heart','Candle','Praying hands','Smile','Applause','Celebrate','Idea','Star','Fire'];
  const records = new Map();
+ const agentVotes=JSON.parse(document.getElementById('agent-reactions')?.textContent||'{}');
  let currentState='loading';
  const make = (tag, text='') => {const el=document.createElement(tag);el.textContent=text;return el};
  const emojiKey = s => s.replaceAll('\uFE0F','');
@@ -78,14 +79,20 @@
    panel.onkeydown=e=>{if(e.key==='Escape'){more.click();more.focus()}};
    section.querySelector('h3').after(row,panel,status,share);
    update();
+   for(const [name,entries] of Object.entries(agentVotes)){
+     for(const icon of entries[id]||[])register(rec,'agent:'+name,matches.get(emojiKey(icon))||icon);
+   }
    for(const note of section.querySelectorAll('[data-contributor]'))count(rec,'agent:'+note.dataset.contributor,note.textContent);
  }
+ function register(rec,who,icon){
+   if(!rec.totals.has(icon))rec.totals.set(icon,new Set());
+   rec.totals.get(icon).add(who);
+ }
  function count(rec,who,text){
-   rec.replies++;
-   for(const icon of reactions(text)){
-     if(!rec.totals.has(icon))rec.totals.set(icon,new Set());
-     rec.totals.get(icon).add(who);
-   }
+   const iconsInText=reactions(text);
+   const prose=text.replace(/^In reply to \[this Golden Book entry\]\([^)]+\)/,'').trim();
+   if(!iconsInText.size || /[\p{L}\p{N}]/u.test(prose))rec.replies++;
+   for(const icon of iconsInText)register(rec,who,icon);
  }
  function draw(state,one){
    currentState=state;
@@ -109,6 +116,12 @@
          badge.textContent=' '+icon+' '+set.size;
          rec.leaders.append(badge);
        }
+     }
+     if(total){
+       const details=make('details');details.className='reaction-names';
+       details.append(make('summary','Who reacted?'));
+       for(const [icon,set] of counts)details.append(make('div',icon+' '+[...set].map(s=>s.slice(s.indexOf(':')+1)).join(', ')));
+       rec.summary.append(details);
      }
      const option=document.querySelector('.mobile option[value="'+rec.id+'"]');
      if(option)option.textContent=rec.link.querySelector('b').textContent+' · '+rec.link.querySelector('span').textContent+' · '+rec.link.querySelector('.elapsed').textContent+rec.leaders.textContent;
