@@ -95,5 +95,6 @@
   "fan08",
   "join08",
   "partition08",
-  "prefix08"
+  "prefix08",
+  "order08"
 ]
