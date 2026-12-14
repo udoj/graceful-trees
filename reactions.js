@@ -215,12 +215,37 @@
  const emojiName = icon => names[icon] || icon;
  const app=location.origin==='http://127.0.0.1:49327';
  const records = new Map();
+ const service='https://graceful-trees-reactions.udoj.chatgpt.site/votes';
+ let publicCounts={},visitorState='loading',generation=0;
+ function visitorToken(){
+   const key='golden-book:visitor:v1';
+   let token=localStorage.getItem(key);
+   if(!/^[a-f0-9]{64}$/.test(token||'')){
+     token=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+     localStorage.setItem(key,token);
+   }
+   return token;
+ }
+ async function visitorRefresh(){
+   const version=++generation;
+   try{
+     const response=await fetch(service,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+     if(!response.ok)throw Error();
+     const data=await response.json();
+     if(version!==generation)return;
+     publicCounts=data;visitorState='ready';
+   }catch{if(version!==generation)return;visitorState='offline'}
+   draw(currentState);
+ }
+ async function publishVote(entry,icon,on){
+   const response=await fetch(service,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000),body:JSON.stringify({entry,icon,on,token:visitorToken()})});
+   if(!response.ok||(await response.json()).on!==on)throw Error('Save unconfirmed');
+ }
  let ready=false, queue=Promise.resolve(), synced={}, imported={};
  if(app && location.hash.startsWith('#import=')){
    try{imported=JSON.parse(decodeURIComponent(location.hash.slice(8)))}catch{}
    history.replaceState(null,'','/');
  }
- const localLink='http://127.0.0.1:49327/';
  const notice=document.createElement('p');
  const control=document.createElement('button');
  control.type='button';
@@ -228,9 +253,8 @@
  const note=document.createElement('small');
  notice.append(control,' ',note);
  document.querySelector('.toc').before(notice);
- control.textContent=app?'Enable public saving as @udoj':'Open desktop companion';
- note.textContent=app?'Checking GitHub…':'For the book owner on this PC. Ordinary clicks stay in this browser until shared.';
- function localVotes(){return Object.fromEntries([...records].filter(([,r])=>r.mine.length).map(([id,r])=>[id,r.mine]))}
+ control.textContent=app?'Enable public saving as @udoj':'Refresh public counts';
+ note.textContent=app?'Checking GitHub…':'Reactions are public. No sign-in needed. Tap again on this browser to remove yours.';
  async function sendVotes(changes){
    const res=await fetch('/votes',{method:'POST',headers:{'Content-Type':'application/json','X-Book':'1'},body:JSON.stringify(changes)});
    if(!res.ok)throw Error('GitHub save failed');
@@ -258,10 +282,7 @@
  }
  control.onclick=async()=>{
    if(!app){
-     const votes=localVotes();
-     const url=localLink+'#import='+encodeURIComponent(JSON.stringify(votes));
-     window.open(url,'_blank','noopener,noreferrer');return;
-   }
+     await visitorRefresh();return;}
    control.disabled=true;
    try{
      const merged={};
@@ -289,7 +310,7 @@
  }
  for(const section of document.querySelectorAll('.book-replies')) {
    const article=section.closest('article'),id=article.id;
-   const key='golden-book:reaction:'+id;
+   const key='golden-book:shared:'+id,oldKey='golden-book:reaction:'+id;
    const summary=make('div');
    summary.className='reaction-tally'; summary.lang='en'; summary.setAttribute('role','status');
    article.querySelector('.byline').after(summary);
@@ -298,7 +319,7 @@
    const leaders=make('small');leaders.className='leaders';link.append(leaders);
    const rec={id,link,leaders,summary,totals,people,replies:0};
    records.set(id,rec);
-   const row=make('div'),status=make('small'),share=make('a','Share on GitHub ↗');
+   const row=make('div'),status=make('small'),share=make('button');
    row.className='reactions';status.setAttribute('role','status');
    const draft=new URL(section.querySelector('a[href*="/new?"]').href),body=draft.searchParams.get('body');
    rec.tag=draft.searchParams.get('title').match(/\[(GoldenBook\w+)\]/)[1];
@@ -311,18 +332,52 @@
      rec.mine = selected;
      draw(currentState,rec);
      for(const [icon,b] of buttons)b.setAttribute('aria-pressed',String(selected.includes(icon)));
-     status.textContent=selected.length ? (saved?'Saved in this browser ':'This page only ')+selected.join(' ')+' · ' : 'Tap to react here. Sharing on GitHub is optional and public. ';
-     if(app){status.textContent=ready?'Public saving enabled. ': 'Enable public saving above the signatures first. ';share.hidden=true;return}
-     draft.searchParams.set('body',body+selected.join(' '));share.href=draft.href;share.hidden=!selected.length;
+     status.textContent=app?(ready?'Public saving enabled. ':'Enable public saving above the signatures first. '):
+       (selected.length?'Shared from this browser · '+selected.join(' '):'Public reaction · tap to add or remove. ');
+     share.hidden=true;
+     if(!app)try{
+       const old=JSON.parse(localStorage.getItem(oldKey)||'[]');
+       const pending=icons.filter(i=>Array.isArray(old)&&old.includes(i)&&!selected.includes(i));
+       if(pending.length){
+         share.hidden=false;share.textContent='Publish earlier local reactions '+pending.join(' ');
+         share.onclick=()=>commit(pending,true);
+       }
+     }catch{}
+   }
+   share.type='button';
+   let busy=false;
+   async function commit(list,on){
+     if(busy)return;
+     busy=true;
+     const lock=value=>{for(const b of buttons.values())b.disabled=value;share.disabled=value;more.disabled=value};
+     lock(true);status.textContent='Saving publicly…';
+     let error=false,confirmed=false;
+     try{
+       for(const icon of list){
+         await publishVote(id,icon,on);
+         confirmed=true;
+         selected=selected.filter(i=>i!==icon);
+         if(on)selected.push(icon);
+         localStorage.setItem(key,JSON.stringify(selected));
+         const prior=JSON.parse(localStorage.getItem(oldKey)||'[]');
+         if(Array.isArray(prior)&&prior.includes(icon))localStorage.setItem(oldKey,JSON.stringify(prior.filter(i=>i!==icon)));
+       }
+     }catch{error=true}
+     finally{
+       busy=false;lock(false);update();
+       if(error){
+         const retry=make('button','Retry');retry.onclick=()=>commit(list,on);
+         status.replaceChildren('Could not confirm all changes. Check your connection and browser storage. ',retry);
+       }else status.textContent=on?'Saved publicly. Tap again to remove.':'Removed from public reactions.';
+       if(confirmed||error)visitorRefresh();
+     }
    }
    rec.restore=values=>{selected=icons.filter(x=>values.includes(x));update()};
    function add(target,icon){
      const b=make('button',icon);b.type='button';b.title=emojiName(icon);
      b.setAttribute('aria-label',b.title);
-     b.onclick=()=>{if(app&&!ready){control.scrollIntoView({block:'center'});control.focus();return}selected=selected.includes(icon)?selected.filter(x=>x!==icon):[...selected,icon];
-       if(app){update();save(rec,status);return}
-       try{localStorage.setItem(key,JSON.stringify(selected));saved=true}catch{saved=false}
-       update()};
+     b.onclick=()=>{if(app&&!ready){control.scrollIntoView({block:'center'});control.focus();return}if(!app){commit([icon],!selected.includes(icon));return}selected=selected.includes(icon)?selected.filter(x=>x!==icon):[...selected,icon];
+       update();save(rec,status)};
      target.append(b);buttons.set(icon,b);
    }
    window.addEventListener('storage',event=>{
@@ -330,7 +385,7 @@
      try{
        const next=JSON.parse(event.newValue || '[]');
        selected=icons.filter(x=>Array.isArray(next)&&next.includes(x));
-       saved=true;update();
+       saved=true;update();visitorRefresh();
      }catch{}
    });
    icons.slice(0,5).forEach(icon=>add(row,icon));
@@ -369,22 +424,25 @@
    currentState=state;
    for(const rec of one?[one]:records.values()){
      const counts=new Map(rec.totals);
-     for(const icon of rec.mine){
+     const visitors=publicCounts[rec.id]||{};
+     for(const icon of Object.keys(visitors))if(icons.includes(icon)&&!counts.has(icon))counts.set(icon,new Set());
+     const size=icon=>counts.get(icon).size+(visitors[icon]||0);
+     if(app)for(const icon of rec.mine){
        counts.set(icon,new Set([...(counts.get(icon)||[]),app?'github:udoj':'local:You (this browser)']));
      }
-     const total=[...counts.values()].reduce((a,s)=>a+s.size,0);
+     const total=[...counts.keys()].reduce((a,i)=>a+size(i),0);
      rec.summary.replaceChildren();rec.leaders.replaceChildren();
-     const scope=rec.mine.length?'Including yours':state==='ready'?'Public':'Book';
+     const scope=state==='ready'&&visitorState==='ready'?'Public':'Known';
      rec.summary.append(make('strong',scope+' · '+total+' reaction'+(total===1?'':'s')+' · '+rec.replies+(rec.replies===1?' reply':' replies')));
-     for(const [icon,set] of [...counts].sort((a,b)=>b[1].size-a[1].size || Number(rec.mine.includes(b[0]))-Number(rec.mine.includes(a[0])))){
-       const chip=make('span',icon+' '+set.size);if(rec.mine.includes(icon)){
+     for(const [icon,set] of [...counts].sort((a,b)=>size(b[0])-size(a[0]) || Number(rec.mine.includes(b[0]))-Number(rec.mine.includes(a[0])))){
+       const chip=make('span',icon+' '+size(icon));if(rec.mine.includes(icon)){
          chip.className='mine';
-         chip.setAttribute('aria-label',emojiName(icon)+' '+set.size+', including your local reaction');
+         chip.setAttribute('aria-label',emojiName(icon)+' '+size(icon)+', selected on this browser');
        }
        chip.title=emojiName(icon);rec.summary.append(chip);
        if(rec.leaders.childElementCount<3){
          const badge=chip.cloneNode(true);
-         badge.textContent=' '+icon+' '+set.size;
+         badge.textContent=' '+icon+' '+size(icon);
          rec.leaders.append(badge);
        }
      }
@@ -394,7 +452,9 @@
        for(const [icon,set] of counts){
          const line=make('div'),symbol=make('span',icon);
          symbol.title=emojiName(icon);
-         line.append(symbol,' '+[...set].map(s=>s.slice(s.indexOf(':')+1)).join(', '));
+         const names=[...set].map(s=>s.slice(s.indexOf(':')+1));
+         if(visitors[icon])names.push(visitors[icon]+' visitor'+(visitors[icon]===1?'':'s'));
+         line.append(symbol,' '+names.join(', '));
          details.append(line);
        }
        rec.summary.append(details);
@@ -402,7 +462,8 @@
      const option=document.querySelector('.mobile option[value="'+rec.id+'"]');
      if(option)option.textContent=rec.link.querySelector('b').textContent+' · '+rec.link.querySelector('span').textContent+' · '+rec.link.querySelector('.elapsed').textContent+rec.leaders.textContent;
      rec.leaders.title='Top reactions · highlighted votes are yours in this browser';
-     if(rec.mine.length&&!app)rec.summary.append(make('small','Highlighted = yours on this browser. GitHub posts count separately.'));
+     if(rec.mine.length&&!app)rec.summary.append(make('small','Highlighted reactions were shared from this browser.'));
+     if(visitorState!=='ready')rec.summary.append(make('small',visitorState==='loading'?'Checking public reactions…':'Visitor counts unavailable. Retry refresh.'));
      if(state!=='ready')rec.summary.append(make('small',state==='loading'?'Checking GitHub…':'GitHub counts unavailable'));
    }
  }
@@ -457,5 +518,8 @@
      note.textContent=n?'Enabling will also publish '+n+' reactions from this browser.':'Click to publish future reactions under your GitHub name.';
    }).catch(()=>{note.textContent='GitHub unavailable. Reload to retry.'});
  }
- draw('loading');refresh().catch(()=>draw('offline'));
+ draw('loading');visitorRefresh();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)visitorRefresh()});
+ setInterval(()=>{if(!document.hidden)visitorRefresh()},60000);
+ refresh().catch(()=>draw('offline'));
 })();
