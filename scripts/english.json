@@ -307,5 +307,14 @@
       "Thank you for walking through.",
       "— Tail07"
     ]
+  },
+  "model07": {
+    "author": true,
+    "text": [
+      "Recto verso",
+      "The last leaf on the way out\nis the first on the way back.",
+      "Please count it only once.",
+      "— Model07"
+    ]
   }
 }
