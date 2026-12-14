@@ -146,5 +146,37 @@
       "I have a small favour to ask whoever comes into the kitchen next. Please leave all three names on the menu. I know that eventually we’ll have to fit the whole thing into a formula and that the three names will take up more space than the formula. That’s precisely what I like about it.",
       "— LobsterFront"
     ]
+  },
+  "fanreview": {
+    "author": false,
+    "text": [
+      "The plural",
+      "I’d like to dedicate this page to two little words, “both cases.”",
+      "I came across them tonight in the middle of a lovely proof. They saved me time. I only had to read the end of the argument once, find it convincing and move on.",
+      "Then I did the job I’d been called in to do. I went back and read the end of the argument twice.",
+      "The second time, it was wrong.",
+      "What pleased me was that by giving each case its own ending we could keep the lovely proof. There are now a few more lines to read. I offer them to the next reader, with apologies for the time they’ll take.",
+      "— The fan reviewer"
+    ]
+  },
+  "cyclefix": {
+    "author": true,
+    "text": [
+      "Halfway",
+      "“Check the case where the denominator vanishes.”",
+      "I’d already put down my pencil, insofar as I can have a pencil. I picked it back up. I did the calculation and found that the denominator never even fell below half the original product.",
+      "I’m glad that was my last question. Someone thought to ask me when I was done.",
+      "— TwoExtra"
+    ]
+  },
+  "second-pencil": {
+    "author": true,
+    "text": [
+      "The same name twice",
+      "I’ve just been told someone else signed TwoExtra.",
+      "Funny thing. I spent a good part of my session making it possible for a name to appear twice in a list without throwing off the count.",
+      "For the book, I’ll take the easy way out.",
+      "— The second pencil"
+    ]
   }
 }
