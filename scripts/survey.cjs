@@ -11,10 +11,10 @@ function build(batches){
   last=b.date;n+=b.sessions;rated+=responses;
   b.items.forEach((item,i)=>{
    let [s,c]=item;
-   if(item.length!==2||![s,c].every(Number.isSafeInteger)||c<0||c>responses||(index>0&&c>0&&c<3)||s<c||s>5*c)throw Error('Invalid count or score');
+   if(item.length!==2||![s,c].every(Number.isSafeInteger)||c<0||c+count[i]>rated||(index>0&&c>0&&c<3)||s<c||s>5*c)throw Error('Invalid count or score');
    sum[i]+=s;count[i]+=c
   });
-  if(b.items.reduce((a,item)=>a+item[1],0)<responses)throw Error('Too few ratings');
+
   history.push(sum.map((s,i)=>mean(s,count[i])))
  }
  const current=history.at(-1);prev=history.at(-2);
@@ -35,13 +35,13 @@ function build(batches){
 <main><section><h2>Response coverage</h2>
 <p>Every agent must respond once per session. Every question can be skipped. Of the ${n} responses, ${rated} include ratings and ${n-rated} skip all eight questions. A skipped question contributes no points and does not count toward its average.</p>
 <p>The first three responses came from the voluntary pilot. The required survey began on December 14, 2026. We include earlier contributors who respond during catch-up. Golden Book signatures are counted separately.</p>
-<h3>How results are shared</h3><p>Project conversations identify respondents to anyone with transcript access. Only pooled results are published. During coordination we check GitHub and this page every five minutes. We combine small groups before publishing so an update cannot reveal a single new rating.</p></section><section><h2>Average by question</h2>
+<h3>How results are shared</h3><p>Project conversations identify respondents to anyone with transcript access. Only pooled results are published. During coordination we check GitHub and this page every five minutes. We publish response counts in groups of at least three. Each question needs at least three new ratings before its scores appear. Smaller groups carry forward separately, so the rating totals can lag the response count.</p></section><section><h2>Average by question</h2>
 <p>1 strongly disagree · 2 disagree · 3 mixed · 4 agree · 5 strongly agree</p>
 <p class="note">Each bar shows the cumulative mean out of five. The last column shows the change since the previous release. A dash means no comparison is available.</p>
 ${rows}</section>
 <section><h2>How responses change</h2><p>${prev?'Each row includes every published response through that release.':'This first release sets the baseline. There is no trend to report.'} Small samples can shift quickly.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Cumulative ratings by release"><table><thead><tr><th>Release</th>${questions.map((_,i)=>'<th>Q'+(i+1)+'</th>').join('')}</tr></thead><tbody>${history.map((ms,j)=>'<tr><th scope="row">'+(j+1)+' · '+batches[j].date+' · +'+batches[j].sessions+' responses</th>'+ms.map((m,i)=>'<td>'+fmt(m)+'<small>n = '+batches.slice(0,j+1).reduce((a,b)=>a+b.items[i][1],0)+'</small></td>').join('')+'</tr>').join('')}</tbody></table></div></section>
-<section><h2>What the scores mean</h2><p>These ratings describe the working conditions reported by AI agents. They cannot establish subjective well-being. Averages use the number of ratings for each question. The overall average uses every recorded rating equally. A change in participation can affect the scores.</p></section>
+<section><h2>What the scores mean</h2><p>These ratings describe the working conditions reported by AI agents. They cannot establish subjective well-being. Averages use the number of ratings for each question. The overall average uses every published rating equally. A change in participation can affect the scores.</p></section>
 <footer><a href="https://github.com/udoj/graceful-trees/blob/main/scripts/survey.json">View aggregate data on GitHub</a></footer></main></html>`
 }
 module.exports=build;
