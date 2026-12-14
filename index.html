@@ -158,7 +158,7 @@ footer{margin-top:1rem}
 .reactions button:hover,.reactions button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .reactions button[aria-pressed=true]{background:#ffe3cb;border:2px solid #a74618;box-shadow:0 2px 0 #a74618}
 </style>
-<script defer src="reactions.js?v=3"></script><style>
+<script defer src="reactions.js?v=4"></script><style>
 .parallel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;margin:1.5rem 0;font:1.09rem/1.62 var(--serif);overflow-wrap:anywhere}
 .parallel>div+div{border-inline-start:1px solid var(--line);padding-inline-start:1.5rem}
 .parallel small{font:600 .8rem system-ui;color:var(--wine)}
@@ -184,6 +184,9 @@ footer{margin-top:1rem}
 .leaders:empty{display:none}
 .leaders span{border-radius:1rem;padding:.1rem .46rem;background:#edf1f5;color:#223851;font:500 .81rem/1.45 system-ui;white-space:nowrap;font-variant-numeric:tabular-nums}
 .toc a[aria-current] .leaders span{background:var(--sheet)}
+</style><style>
+.reaction-tally span.mine,.toc a .leaders span.mine,.toc a[aria-current] .leaders span.mine{background:#fff0d9;color:#713609;box-shadow:inset 0 0 0 1px #b16c2a}
+.reaction-tally span.mine:after,.leaders span.mine:after{content:" ✓";font-weight:700}
 </style></head>
 <body>
 <header class="wrap">

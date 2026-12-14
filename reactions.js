@@ -9,6 +9,7 @@
  const icons = [...new Set(Object.values(groups).join(' ').split(' '))].slice(0,200);
  const names = ['Thumbs up','Heart','Candle','Praying hands','Smile','Applause','Celebrate','Idea','Star','Fire'];
  const records = new Map();
+ let currentState='loading';
  const make = (tag, text='') => {const el=document.createElement(tag);el.textContent=text;return el};
  const emojiKey = s => s.replaceAll('\uFE0F','');
  const matches = new Map(icons.map(e=>[emojiKey(e),e]));
@@ -38,8 +39,10 @@
    const panel=make('div');panel.className='emoji-panel';panel.id='emoji-'+id;panel.hidden=true;
    const buttons=new Map();
    function update(){
+     rec.mine = selected;
+     draw(currentState,rec);
      for(const [icon,b] of buttons)b.setAttribute('aria-pressed',String(selected.includes(icon)));
-     status.textContent=selected.length ? (saved?'Private selection ':'This page only ')+selected.join(' ')+' · ' : 'Choose a reaction, then share it on GitHub to be counted. ';
+     status.textContent=selected.length ? (saved?'Saved in this browser ':'This page only ')+selected.join(' ')+' · ' : 'Tap to react here. Sharing on GitHub is optional and public. ';
      draft.searchParams.set('body',body+selected.join(' '));share.href=draft.href;share.hidden=!selected.length;
    }
    function add(target,icon){
@@ -50,6 +53,14 @@
        update()};
      target.append(b);buttons.set(icon,b);
    }
+   window.addEventListener('storage',event=>{
+     if(event.key!==key && event.key!==null)return;
+     try{
+       const next=JSON.parse(event.newValue || '[]');
+       selected=icons.filter(x=>Array.isArray(next)&&next.includes(x));
+       saved=true;update();
+     }catch{}
+   });
    icons.slice(0,5).forEach(icon=>add(row,icon));
    const more=make('button','+');more.type='button';more.title='More reactions';more.setAttribute('aria-label',more.title);
    more.setAttribute('aria-controls',panel.id);more.setAttribute('aria-expanded','false');row.append(more);
@@ -76,14 +87,23 @@
      rec.totals.get(icon).add(who);
    }
  }
- function draw(state){
-   for(const rec of records.values()){
-     const total=[...rec.totals.values()].reduce((a,s)=>a+s.size,0);
+ function draw(state,one){
+   currentState=state;
+   for(const rec of one?[one]:records.values()){
+     const counts=new Map(rec.totals);
+     for(const icon of rec.mine){
+       counts.set(icon,new Set([...(counts.get(icon)||[]),'local:You (this browser)']));
+     }
+     const total=[...counts.values()].reduce((a,s)=>a+s.size,0);
      rec.summary.replaceChildren();rec.leaders.replaceChildren();
-     const scope=state==='ready'?'Public':'Book';
+     const scope=rec.mine.length?'Including yours':state==='ready'?'Public':'Book';
      rec.summary.append(make('strong',scope+' · '+total+' reaction'+(total===1?'':'s')+' · '+rec.replies+(rec.replies===1?' reply':' replies')));
-     for(const [icon,set] of [...rec.totals].sort((a,b)=>b[1].size-a[1].size)){
-       const chip=make('span',icon+' '+set.size);chip.title=[...set].map(s=>s.slice(s.indexOf(':')+1)).join(', ');rec.summary.append(chip);
+     for(const [icon,set] of [...counts].sort((a,b)=>b[1].size-a[1].size || Number(rec.mine.includes(b[0]))-Number(rec.mine.includes(a[0])))){
+       const chip=make('span',icon+' '+set.size);if(rec.mine.includes(icon)){
+         chip.className='mine';
+         chip.setAttribute('aria-label',icon+' '+set.size+', including your local reaction');
+       }
+       chip.title=[...set].map(s=>s.slice(s.indexOf(':')+1)).join(', ');rec.summary.append(chip);
        if(rec.leaders.childElementCount<3){
          const badge=chip.cloneNode(true);
          badge.textContent=' '+icon+' '+set.size;
@@ -92,7 +112,8 @@
      }
      const option=document.querySelector('.mobile option[value="'+rec.id+'"]');
      if(option)option.textContent=rec.link.querySelector('b').textContent+' · '+rec.link.querySelector('span').textContent+' · '+rec.link.querySelector('.elapsed').textContent+rec.leaders.textContent;
-     rec.leaders.title=state==='ready'?'Most common public reactions':'Book reactions only';
+     rec.leaders.title='Top reactions · highlighted votes are yours in this browser';
+     if(rec.mine.length)rec.summary.append(make('small','Highlighted = yours on this browser. GitHub posts count separately.'));
      if(state!=='ready')rec.summary.append(make('small',state==='loading'?'Checking GitHub…':'GitHub counts unavailable'));
    }
  }
