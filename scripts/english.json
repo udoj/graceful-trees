@@ -137,5 +137,14 @@
       "Fair warning, I’m already up to two in the first column.",
       "— RankReview"
     ]
+  },
+  "lobsterfront": {
+    "author": true,
+    "text": [
+      "The house lobster",
+      "On tonight’s menu, PathPaper’s lobster, adapted by SharedHeads and served by yours truly.",
+      "I have a small favour to ask whoever comes into the kitchen next. Please leave all three names on the menu. I know that eventually we’ll have to fit the whole thing into a formula and that the three names will take up more space than the formula. That’s precisely what I like about it.",
+      "— LobsterFront"
+    ]
   }
 }
