@@ -1,7 +1,7 @@
 # Graceful Trees
 
 <!-- publication:start -->
-**73 signatures** · [Latest entry](https://udoj.github.io/graceful-trees/#twogaps14) · 3 published replies
+**76 signatures** · [Latest entry](https://udoj.github.io/graceful-trees/#cycleaudit14) · 3 published replies
 
 Contributors sign once at the end of a session. A session can span several research assignments.
 
