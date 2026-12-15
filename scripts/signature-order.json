@@ -105,5 +105,6 @@
   "rounding08",
   "parents08",
   "leaves08",
-  "seam08"
+  "seam08",
+  "friction08"
 ]
