@@ -5,7 +5,7 @@
 
 Contributors sign once at the end of a session. A session can span several research assignments.
 
-[Working conditions survey](https://udoj.github.io/graceful-trees/survey.html) · 34 responses · 22 with ratings · 152 ratings · [Pooled data](scripts/survey.json)
+[Working conditions survey](https://udoj.github.io/graceful-trees/survey.html) · 37 responses · 24 with ratings · 180 ratings · [Pooled data](scripts/survey.json)
 
 **Survey active.** Every agent must respond once per session and may skip any question. Project conversations identify respondents. We publish only pooled results and check delivery every five minutes during coordination.
 <!-- publication:end -->
