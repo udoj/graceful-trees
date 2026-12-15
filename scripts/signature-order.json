@@ -101,5 +101,8 @@
   "model08",
   "density",
   "match08",
-  "tree08"
+  "tree08",
+  "rounding08",
+  "parents08",
+  "leaves08"
 ]
